@@ -12,7 +12,7 @@ This paper mainly explains how to configure `Apache ShenYu` properties on the ga
 
 ```yaml
 shenyu:
-  # match-cache settings below reflect the current development line; ShenYu 2.7.1 and earlier used the removed trie L2 caches
+  # Match-cache settings for 2.7.2; earlier releases used the removed trie L2 caches
   selectorMatchCache:
     ## bounded per-path match cache for selectors
     cache:
@@ -70,20 +70,20 @@ shenyu:
 #  httpclient:
 #    strategy: netty # supports webClient or netty, the default value is netty
 #    connectTimeout: 45000 # TCP connection establishment timeout, in milliseconds
-#    responseTimeout: 3000 # wait applied to each proxied response, in milliseconds; 0 or a negative value disables the wait
-#    readerIdleTime: 3000 # idle-state thresholds of the per-connection idle handler, in milliseconds
+#    responseTimeout: 3000 # maximum gap between response reads, including body reads, in milliseconds; a non-positive value disables only this deadline
+#    readerIdleTime: 3000
 #    writerIdleTime: 3000
 #    allIdleTime: 3000
-#    readTimeout: 3000 # per-read deadline in milliseconds, a non-positive value disables the read deadline handler
-#    writeTimeout: 3000 # per-write deadline in milliseconds
+#    readTimeout: 3000
+#    writeTimeout: 3000
 #    wiretap: false
 #    keepAlive: true # reuse upstream connections; false is an escape hatch for stale-connection resets (reactor-netty#388)
 #    pool:
-#      type: FIXED # supports FIXED (default), ELASTIC (legacy name, same finite limits) or DISABLED
-#      name: shenyu-proxy # the default pool name; opt-in per-rule pools are configured separately through shenyu.httpclient.pool-groups
-#      maxConnections: 16 # example tuning value; must be positive, the default follows Reactor Netty
-#      acquireTimeout: 3000 # maximum time in milliseconds waiting for a pooled connection; 0 disables the acquisition deadline (requests keep queueing), negative values are rejected
-#      maxPendingAcquires: 32 # omitted means 2*maxConnections; -1 removes the queue bound; 0 and values below -1 are rejected
+#      type: FIXED # supports FIXED (default), ELASTIC (legacy unbounded pool in 2.7.2) or DISABLED
+#      name: shenyu-proxy # the default pool name
+#      maxConnections: 16 # example capacity; size for the deployment
+#      acquireTimeout: 3000 # FIXED-pool acquisition deadline in milliseconds; 0 disables the deadline (requests keep queueing), negative values are rejected
+#      maxPendingAcquires: 32 # omitted means 2*maxConnections for FIXED; -1 removes the queue bound; 0 and values below -1 are rejected
 #      maxIdleTime: # omitted means no idle eviction; keep below the upstream/load-balancer idle timeout for FIXED pools
 #      maxLifeTime:
 #      evictionInterval:
@@ -222,7 +222,7 @@ shenyu:
 
 `shenyu.selectorMatchCache.cache` and `shenyu.ruleMatchCache.cache` bind to `MatchCacheConfig`, a bounded per-path match cache for selector and rule matching. There is no separate `shenyu.matchCache` prefix, and no trie/L2 cache in the current implementation.
 
-This section documents the current development line (verified against `2.7.3-SNAPSHOT`). ShenYu 2.7.1 and earlier shipped the former trie-based L2 caching instead; see the [2.7.1 versioned page](/docs/2.7.1/user-guide/property-config/gateway-property-config) for the settings that release actually supported.
+This section documents the released `v2.7.2` implementation. ShenYu 2.7.1 and earlier shipped the former trie-based L2 caching instead; see the [2.7.1 versioned page](/docs/2.7.1/user-guide/property-config/gateway-property-config) for the settings that release actually supported.
 
 The following values are the Java-model defaults; a concrete distribution sample may override them.
 
@@ -327,48 +327,50 @@ When the registerType is `etcd`, the supported properties are as follows.
 
 This is the HttpClient configuration used to send proxy requests after proxying the Http and SpringCloud protocols in the `ShenYu` gateway.
 
-The values below reflect the current development line (verified against `2.7.3-SNAPSHOT`); for the defaults an older release actually shipped, use the matching versioned page of this guide.
+The values below describe the released `v2.7.2` implementation. Fields marked `2.7.3-SNAPSHOT` are available only in the current development line.
 
 | Name            |  Type   |  Default  | Required | Description                                                  |
 | :-------------- | :-----: | :-------: | :------: | :----------------------------------------------------------- |
 | strategy        | String  | netty     |    No    | Type of http client, defaults to netty.<br /> - webClient: used by WebClientPlugin<br />- netty: used by NettyHttpClientPlugin. |
-| connectTimeout  |   int   |   45000   |    No    | TCP connection establishment timeout (millisecond), the default value is 45000. This is the time spent creating a connection; it is separate from the wait for a free pooled connection, see `pool.acquireTimeout`. |
-| responseTimeout |   int   |   3000    |    No    | The response wait (millisecond), the default value is 3000. It bounds the gaps between reads of a response, including body reads, so slow streams such as SSE, long polling and token streams can time out after the headers have arrived. A value of 0 or a negative number disables this wait, after which the per-read deadlines below still apply. |
-| readerIdleTime  |   int   |   3000    |    No    | Read-idle threshold of the per-connection idle handler (millisecond), the default value is 3000. |
-| writerIdleTime  |   int   |   3000    |    No    | Write-idle threshold of the per-connection idle handler (millisecond), the default value is 3000. |
-| allIdleTime     |   int   |   3000    |    No    | Both-direction idle threshold of the per-connection idle handler (millisecond), the default value is 3000. |
-| readTimeout     |   int   |   3000    |    No    | Per-read deadline (millisecond), the default value is 3000. A non-positive value disables this read deadline while the idle thresholds above stay in effect. |
-| writeTimeout    |   int   |   3000    |    No    | Per-write deadline (millisecond), the default value is 3000. |
+| connectTimeout  |   int   |   45000   |    No    | TCP connection establishment timeout (millisecond), the default value is 45000. This is separate from waiting for a pooled connection, see `pool.acquireTimeout`. |
+| responseTimeout | long   |   3000    |    No    | Maximum gap between response reads in milliseconds, including after headers; a non-positive value disables only this deadline. |
+| readerIdleTime  |   int   |   3000    |    No    | The reader idle timeout (millisecond), the default value is 3000. |
+| writerIdleTime  |   int   |   3000    |    No    | The writer idle timeout (millisecond), the default value is 3000. |
+| allIdleTime     |   int   |   3000    |    No    | The all idle timeout (millisecond), the default value is 3000. |
+| readTimeout     |   int   |   3000    |    No    | Read timeout (millisecond), the default value is 3000.       |
+| writeTimeout    |   int   |   3000    |    No    | Write timeout (millisecond), the default value is 3000.      |
 | wiretap         | Boolean |   false   |    No    | Enables wiretap debugging for Netty HttpClient, the default value is 'false'. |
-| keepAlive       | Boolean |   true    |    No    | Enable or Disable Keep-Alive support for the outgoing request, the default value is 'true'. Setting it to 'false' is an escape hatch for stale pooled connections being reset by the peer (reactor-netty#388). With keep-alive and a fixed pool, set `pool.maxIdleTime` below the upstream or load-balancer idle timeout, and size `pool.maxConnections` explicitly for the deployment. |
+| keepAlive       | Boolean |   true    |    No    | Reuse persistent upstream connections; enabled by default. Setting it to `false` is an escape hatch for stale pooled connections being reset by the peer (reactor-netty#388). With keep-alive and a fixed pool, set `pool.maxIdleTime` below the upstream or load-balancer idle timeout, and size `pool.maxConnections` explicitly for the deployment. |
 | pool            |         |           |          | HttpClient connection pool config.                           |
-| poolGroups      |         |           |          | Optional named connection-pool groups for per-rule pools. See below. |
+| poolGroups      |         |           |          | Optional named connection-pool groups for per-rule pools. Available only in `2.7.3-SNAPSHOT`. |
 | proxy           |         |           |          | HttpClient proxy config.                                     |
 | ssl             |         |           |          | HttpClient ssl config.                                       |
 
-These properties act at different levels, and they compose rather than replace each other: `connectTimeout` bounds routing/connection establishment, `pool.acquireTimeout` bounds waiting for an idle pooled connection, `responseTimeout` and the per-read/write deadlines bound reads and writes on an established connection. `timeout` is a per-attempt deadline: when `requestTimeout` is omitted it ends at the response headers and does not bound the response body; when `requestTimeout` is set, each attempt becomes body-aware, and a positive `requestTimeout` additionally bounds the whole retry sequence including body writing. See the `divide` plugin page. A slow streaming upstream therefore usually needs the rule's `requestTimeout` raised as well; disabling `responseTimeout` alone does not make a stalled stream exempt from the read deadlines or the rule deadline.
+For streams, SSE, and long-polling, size `responseTimeout` for the expected gap between reads. Separately configured `readTimeout`, idle handlers, route deadlines, and caller timeouts still apply; set `readTimeout: 0` to disable the read-handler deadline as well. Keep a fixed pool's `maxIdleTime` below the upstream idle timeout. See the [upgrade guide](../../deployment/upgrade-2.7.2.md).
+
+The rule-side `timeout` is a per-attempt deadline. In `v2.7.2`, or with `requestTimeout` omitted in `2.7.3-SNAPSHOT`, it ends at the response headers and does not bound the response body. In `2.7.3-SNAPSHOT`, configuring `requestTimeout` (including `0`) makes each attempt body-aware, and a positive `requestTimeout` additionally bounds the whole retry sequence including body writing. See the `divide` plugin page.
 
 - `pool` config
 
 HttpClient connection pool configuration. Pools are keyed by remote address, so `maxConnections` and the queue bound apply per upstream destination, not across the whole gateway:
 
-| Name              |  Type  |              Default              | Required | Description                                                  |
-| :---------------- | :----: | :-------------------------------: | :------: | :----------------------------------------------------------- |
-| type              | String |               FIXED               |    No    | Type of pool for HttpClient to use, defaults to FIXED.<br /> - FIXED: the pool caches and reuses at most a fixed maximum number of connections.<br />- ELASTIC: the name is kept for compatibility; it no longer forces unbounded capacity and honors the same finite limits as FIXED, with a startup warning naming the effective values.<br />- DISABLED: the pool is bypassed and a new connection is created for each request. |
-| name              | String |            shenyu-proxy            |    No    | The connection pool map name, defaults to `shenyu-proxy`.     |
-| maxConnections    |  int   | the Reactor Netty pool default    |    No    | The maximum number of connections before further acquires are queued, for both FIXED and ELASTIC. Must be positive. The default follows Reactor Netty. |
-| acquireTimeout    |  long  |               3000               |    No    | The maximum time in milliseconds to wait for a connection from the pool, for both FIXED and ELASTIC. `0` disables the acquisition deadline, so a saturated pool keeps queueing requests instead of failing them; negative values are rejected at startup. |
-| maxPendingAcquires |  int  |       2 x maxConnections         |    No    | Upper bound of the pending-acquisition queue. `pendingAcquireMaxCount` is a legacy alias that binds the same value. `-1` removes the queue bound; `0` and values below `-1` are rejected at startup. |
-| maxIdleTime      |  long  |               NULL                |    No    | An idle connection is closed after this many milliseconds; when NULL no idle eviction is applied. Keep it below the upstream or load-balancer idle timeout when keep-alive is enabled. |
-| maxLifeTime       |  long  |               NULL                |    No    | Maximum lifetime of a pooled connection, in milliseconds; when NULL there is no lifetime bound. |
-| evictionInterval  |  long  |               NULL                |    No    | How often idle and lifetime eviction run in the background, in milliseconds; when NULL Reactor Netty's default background eviction is used. |
-| metrics           | Boolean |              false               |    No    | Enables Reactor Netty connection-pool metrics. Requires `micrometer-core` on the classpath. |
+| Name           |  Type  |              Default              | Required | Description                                                  |
+| :------------- | :----: | :-------------------------------: | :------: | :----------------------------------------------------------- |
+| type              | String | FIXED | No | `FIXED` reuses a bounded number of connections. In `v2.7.2`, `ELASTIC` uses an effectively unbounded pool with no acquisition deadline or pending-queue bound by default; `DISABLED` creates a new connection each time. |
+| name              | String | shenyu-proxy | No | The connection pool map name, defaults to `shenyu-proxy`. |
+| maxConnections    | int | Reactor Netty default | No | FIXED pool connection limit; set explicitly for the deployment. Pending acquisitions are bounded to twice this limit when `maxPendingAcquires` is omitted. In `v2.7.2`, ELASTIC uses `Integer.MAX_VALUE` instead. |
+| acquireTimeout    | long | 3000 | No | Maximum wait for a FIXED-pool connection in milliseconds. `0` disables the acquisition deadline, so a saturated pool keeps queueing requests instead of failing them; negative values are rejected at startup. In `v2.7.2`, ELASTIC uses `0`. |
+| maxPendingAcquires | int | 2 x maxConnections | No | Upper bound of the pending-acquisition queue. `pendingAcquireMaxCount` is a legacy alias that binds the same value. `-1` removes the queue bound; `0` and values below `-1` are rejected at startup. In `v2.7.2`, ELASTIC defaults to `-1`. |
+| maxIdleTime       | long | NULL | No | An idle connection is closed after this many milliseconds; when NULL no idle eviction is applied. Keep it below the upstream or load-balancer idle timeout when keep-alive is enabled. |
+| maxLifeTime       | long | NULL | No | Maximum lifetime of a pooled connection, in milliseconds; when NULL there is no lifetime bound. |
+| evictionInterval  | long | NULL | No | How often idle and lifetime eviction run in the background, in milliseconds; when NULL Reactor Netty's default background eviction is used. |
+| metrics           | Boolean | false | No | Enables Reactor Netty connection-pool metrics. Requires `micrometer-core` on the classpath. |
 
 When the pending queue is full, acquisition fails with `PoolAcquirePendingLimitException`; when the wait exceeds `acquireTimeout`, it fails with `PoolAcquireTimeoutException`. Both are transport errors handled through the proxy plugins' retry path; they introduce no new HTTP status mapping.
 
-To keep the previous unbounded ELASTIC capacity during an upgrade window, configure `maxConnections: 2147483647`, `maxPendingAcquires: -1` and `acquireTimeout: 0`. This removes the practical resource bounds and requires independent admission control, so prefer a measured finite policy instead.
+In `2.7.3-SNAPSHOT`, `ELASTIC` is retained as a legacy name but honors the same finite defaults as `FIXED`, with a startup warning naming the effective values. To temporarily restore the previous unbounded behavior, configure `maxConnections: 2147483647`, `maxPendingAcquires: -1` and `acquireTimeout: 0`; this removes the practical resource bounds and requires independent admission control.
 
-- `poolGroups` config
+- `poolGroups` config (`2.7.3-SNAPSHOT`)
 
 `shenyu.httpclient.pool-groups` optionally defines additional named pools, so different divide rules can use different connection budgets instead of the shared `pool`:
 

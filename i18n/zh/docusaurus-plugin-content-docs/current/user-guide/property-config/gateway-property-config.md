@@ -82,7 +82,7 @@ shenyu:
 #      type: FIXED # 支持 FIXED（默认）、ELASTIC（保留的历史名称，与 FIXED 使用相同的有限容量）或 DISABLED
 #      name: shenyu-proxy # 默认连接池名称；按规则选用的池需通过 shenyu.httpclient.pool-groups 单独配置
 #      maxConnections: 16 # 示例值；必须为正数，默认值沿用 Reactor Netty
-#      acquireTimeout: 3000 # 等待池内连接的最长时间，单位毫秒；0 表示不等待，负数会在启动时报错
+#      acquireTimeout: 3000 # 等待池内连接的最长时间，单位毫秒；0 表示禁用获取期限（请求继续排队），负数会在启动时报错
 #      maxPendingAcquires: 32 # 缺省时为 2*maxConnections；-1 表示不限制队列；0 与小于 -1 的值会在启动时报错
 #      maxIdleTime: # 缺省表示不做空闲回收；FIXED 池建议设为小于上游/负载均衡器的空闲超时
 #      maxLifeTime:
@@ -351,7 +351,7 @@ Apache ShenYu 网关中代理Http及SpringCloud协议后，用于发送代理请
 | proxy           |         |           |          | HttpClient 代理配置                                          |
 | ssl             |         |           |          | HttpClient SSL配置                                           |
 
-这些属性作用于不同层面，彼此叠加而非互相替代：`connectTimeout` 约束连接建立，`pool.acquireTimeout` 约束等待池内空闲连接，`responseTimeout` 与单次读/写期限约束已建立连接上的读写。整个代理尝试（含响应头与响应体）还会被代理规则侧的超时（见 `divide` 插件页的 `timeout` 与 `requestTimeout`）约束。因此对于慢速流式上游，通常还需要放大规则侧的期限——仅禁用 `responseTimeout` 并不能让停滞的流免于读取期限或规则期限的约束。
+这些属性作用于不同层面，彼此叠加而非互相替代：`connectTimeout` 约束连接建立，`pool.acquireTimeout` 约束等待池内空闲连接，`responseTimeout` 与单次读/写期限约束已建立连接上的读写。`timeout` 是单次尝试的期限：未设置 `requestTimeout` 时它到响应头为止，不约束响应体；设置 `requestTimeout` 后单次尝试变为 body-aware，正的 `requestTimeout` 还会约束包含响应体在内的整个重试序列。详见 `divide` 插件页。因此对于慢速流式上游，通常还需要放大规则侧的 `requestTimeout`——仅禁用 `responseTimeout` 并不能让停滞的流免于读取期限或规则期限的约束。
 
 - `pool` config
 
@@ -362,7 +362,7 @@ HttpClient连接池配置。连接池按远端地址区分，因此 `maxConnecti
 | type              | String |            FIXED             |    No    | HttpClient连接池类型，默认值为`FIXED`。<br /> - `FIXED`: 连接池缓存并重用，有固定的最大连接数。<br />- `ELASTIC`: 名称出于兼容保留；它不再代表无限容量，而是与 `FIXED` 遵循相同的有限容量限制，并在启动时打印包含实际生效值的警告日志。<br />- `DISABLED`: 不使用连接池，总是为每个请求创建新连接。 |
 | name              | String |         shenyu-proxy         |    No    | 连接池映射名称，默认为`shenyu-proxy`。                        |
 | maxConnections    |  int   |     Reactor Netty 默认值     |    No    | 进入排队获取之前的最大连接数，`FIXED` 与 `ELASTIC` 均适用。必须为正数，默认值沿用 Reactor Netty。 |
-| acquireTimeout    |  long  |             3000             |    No    | 等待池内连接的最长时间（毫秒），`FIXED` 与 `ELASTIC` 均适用。`0` 表示不等待；负数会在启动时报错。 |
+| acquireTimeout    |  long  |             3000             |    No    | 等待池内连接的最长时间（毫秒），`FIXED` 与 `ELASTIC` 均适用。`0` 表示禁用获取期限，连接池饱和时请求会继续排队而不是直接失败；负数会在启动时报错。 |
 | maxPendingAcquires |  int  |       2 x maxConnections      |    No    | 获取队列的上限。历史拼写 `pendingAcquireMaxCount` 绑定同一个值。`-1` 表示不限制队列；`0` 与小于 `-1` 的值会在启动时报错。 |
 | maxIdleTime       |  long  |             Null             |    No    | 空闲超过该值（毫秒）的连接会被关闭；为 Null 时不做空闲回收。启用 keep-alive 时应设为小于上游或负载均衡器的空闲超时。 |
 | maxLifeTime       |  long  |             Null             |    No    | 连接在池中的最长存活时间（毫秒）；为 Null 时不限制。           |

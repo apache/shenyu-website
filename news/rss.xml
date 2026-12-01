@@ -4,10 +4,35 @@
         <title>Apache ShenYu Blog</title>
         <link>https://shenyu.apache.org/news</link>
         <description>Apache ShenYu Blog</description>
-        <lastBuildDate>Tue, 24 Nov 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 25 Nov 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[My First Few Months in the Apache ShenYu Community]]></title>
+            <link>https://shenyu.apache.org/news/Apache-ShenYu-Committer-2026-11-25</link>
+            <guid>https://shenyu.apache.org/news/Apache-ShenYu-Committer-2026-11-25</guid>
+            <pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[SiGuo Duan looks back on his journey contributing to ShenYu, starting with CI improvements.]]></description>
+            <content:encoded><![CDATA[<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="personal-introduction">Personal Introduction<a href="https://shenyu.apache.org/news/Apache-ShenYu-Committer-2026-11-25#personal-introduction" class="hash-link" aria-label="Direct link to Personal Introduction" title="Direct link to Personal Introduction" translate="no">​</a></h3>
+<p>Hello everyone, I'm SiGuo Duan, known as Duansg on GitHub. I work in e-commerce, focusing on developing systems for processing and managing product catalog data at a scale of hundreds of millions of items. I'm honored to have been invited by the community to become an Apache ShenYu Committer. <a href="https://github.com/Duansg" target="_blank" rel="noopener noreferrer" class="">My GitHub profile</a></p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="getting-to-know-apache-shenyu">Getting to Know Apache ShenYu<a href="https://shenyu.apache.org/news/Apache-ShenYu-Committer-2026-11-25#getting-to-know-apache-shenyu" class="hash-link" aria-label="Direct link to Getting to Know Apache ShenYu" title="Direct link to Getting to Know Apache ShenYu" translate="no">​</a></h3>
+<p>I began contributing to ShenYu through its build and test workflows. My first changes were small, mainly reducing repeated CI tasks so developers could get test results sooner after updating their code. As I became more familiar with the project, I started reading the source code to investigate issues raised in the community. Gradually, I began to understand how service registration, configuration synchronization, and gateway request processing fit together.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="open-source-contributions-and-growth">Open Source Contributions and Growth<a href="https://shenyu.apache.org/news/Apache-ShenYu-Committer-2026-11-25#open-source-contributions-and-growth" class="hash-link" aria-label="Direct link to Open Source Contributions and Growth" title="Direct link to Open Source Contributions and Growth" translate="no">​</a></h3>
+<p>Beyond the early CI improvements, I have also contributed to several areas of the gateway.</p>
+<ul>
+<li class="">In service registration and configuration synchronization, I fixed issues where upstream instance status changes were not saved correctly when instances went online or offline. I also ensured that service re-registration preserves the existing enabled or disabled state of metadata.</li>
+<li class="">In the logging plugins, I added metrics for queue backlogs and records dropped at admission, improved sampling rate validation, and refined size limits for request and response logs.</li>
+<li class="">In request processing, I fixed issues where URL rewriting changed the encoding of some parameters and improved how gateway plugins and the SDK handle empty JSON request bodies and responses without a body.</li>
+</ul>
+<p>One review of a service registration change left a lasting impression on me. A community member reminded me that, when testing an instance going offline, it was also worth testing what happens when it comes back online. Since then, I have considered both directions together when reviewing similar changes.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="acknowledgements">Acknowledgements<a href="https://shenyu.apache.org/news/Apache-ShenYu-Committer-2026-11-25#acknowledgements" class="hash-link" aria-label="Direct link to Acknowledgements" title="Direct link to Acknowledgements" translate="no">​</a></h3>
+<p>I would like to thank Hongyu Liu (Aias00) for his guidance and support throughout my involvement, as well as every member of the Apache ShenYu community. I have learned a great deal from the thoughtful suggestions in code reviews and the experiences shared in technical discussions. Thank you all for making this an open, friendly community where people enjoy working together.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="looking-ahead">Looking Ahead<a href="https://shenyu.apache.org/news/Apache-ShenYu-Committer-2026-11-25#looking-ahead" class="hash-link" aria-label="Direct link to Looking Ahead" title="Direct link to Looking Ahead" translate="no">​</a></h3>
+<p>My sincere thanks to everyone in the community for their patient reviews and guidance. As a Committer, I hope to continue supporting the spirit of open source alongside Apache ShenYu, welcoming more developers and helping build a technically strong and vibrant community.</p>
+<p>I also look forward to discussing the issues you encounter in the community. <a href="https://shenyu.apache.org/community/contributor-guide/" target="_blank" rel="noopener noreferrer" class="">ShenYu contributor guide</a> · <a href="https://github.com/apache/shenyu/issues" target="_blank" rel="noopener noreferrer" class="">GitHub Issues</a></p>]]></content:encoded>
+            <category>Apache ShenYu</category>
+        </item>
         <item>
             <title><![CDATA[My Journey from OSPP Contributor to Apache ShenYu Committer]]></title>
             <link>https://shenyu.apache.org/news/Apache-ShenYu-Committer-2026-11-24</link>
@@ -2703,55 +2728,6 @@ It aims to encourage students to actively participate in the development and mai
 <p><img decoding="async" loading="lazy" alt="ospp-2023.jpg" src="https://shenyu.apache.org/assets/images/ospp-2023-109ea4dd83da92196b9ab95a9398a180.jpg" width="2256" height="1279" class="img_ev3q"></p>]]></content:encoded>
             <category>Apache ShenYu</category>
             <category>OSPP 2023</category>
-        </item>
-        <item>
-            <title><![CDATA[[Google Summer of Code & Apache ShenYu task is coming | Invite you to explore the high performance gateway]]]></title>
-            <link>https://shenyu.apache.org/news/Apache-ShenYu-GSOC2023-2023-04-18</link>
-            <guid>https://shenyu.apache.org/news/Apache-ShenYu-GSOC2023-2023-04-18</guid>
-            <pubDate>Tue, 18 Apr 2023 00:00:00 GMT</pubDate>
-            <description><![CDATA[Apache ShenYu GSOC 2023]]></description>
-            <content:encoded><![CDATA[<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="google-summer-of-code--apache-shenyu-springcloud-e2e-task-is-coming--invite-you-to-explore-the-high-performance-gateway">Google Summer of Code &amp; Apache ShenYu springcloud e2e task is coming | Invite you to explore the high performance gateway<a href="https://shenyu.apache.org/news/Apache-ShenYu-GSOC2023-2023-04-18#google-summer-of-code--apache-shenyu-springcloud-e2e-task-is-coming--invite-you-to-explore-the-high-performance-gateway" class="hash-link" aria-label="Direct link to Google Summer of Code &amp; Apache ShenYu springcloud e2e task is coming | Invite you to explore the high performance gateway" title="Direct link to Google Summer of Code &amp; Apache ShenYu springcloud e2e task is coming | Invite you to explore the high performance gateway" translate="no">​</a></h2>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="description">Description<a href="https://shenyu.apache.org/news/Apache-ShenYu-GSOC2023-2023-04-18#description" class="hash-link" aria-label="Direct link to Description" title="Direct link to Description" translate="no">​</a></h3>
-<p>Shenyu is a native API gateway for service proxy, protocol translation and API governance. but Shenyu lack of End-To-End Tests.</p>
-<p>Relevant skills：</p>
-<ul>
-<li class="">Understand the architecture of ShenYu</li>
-<li class="">Understand SpringCloud micro-service and ShenYu SpringCloud proxy plugin.</li>
-<li class="">Understand ShenYu e2e framework and architecture.</li>
-</ul>
-<p>How to coding</p>
-<ul>
-<li class="">please refer to <code>org.apache.shenyu.e2e.testcase.plugin.DividePluginCases</code></li>
-</ul>
-<p>How to test</p>
-<ul>
-<li class="">start shenyu admin in docker</li>
-<li class="">start shenyu boostrap in docker</li>
-<li class="">run test case <code>org.apache.shenyu.e2e.testcase.plugin.PluginsTest#testDivide</code></li>
-</ul>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="task-list">Task List<a href="https://shenyu.apache.org/news/Apache-ShenYu-GSOC2023-2023-04-18#task-list" class="hash-link" aria-label="Direct link to Task List" title="Direct link to Task List" translate="no">​</a></h3>
-<ol>
-<li class="">develop e2e tests of the springcloud plug-in.</li>
-<li class="">write shenyu e2e springcloud plugin documentation in shenyu-website.</li>
-<li class="">refactor the existing plugin test cases.</li>
-</ol>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="design-and-implement-shenyu-ingress-controller-in-k8s">Design and implement shenyu ingress-controller in k8s<a href="https://shenyu.apache.org/news/Apache-ShenYu-GSOC2023-2023-04-18#design-and-implement-shenyu-ingress-controller-in-k8s" class="hash-link" aria-label="Direct link to Design and implement shenyu ingress-controller in k8s" title="Direct link to Design and implement shenyu ingress-controller in k8s" translate="no">​</a></h2>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="background">Background<a href="https://shenyu.apache.org/news/Apache-ShenYu-GSOC2023-2023-04-18#background" class="hash-link" aria-label="Direct link to Background" title="Direct link to Background" translate="no">​</a></h3>
-<p>Apache ShenYu is a Java native API Gateway for service proxy, protocol conversion and API governance. Currently, ShenYu has good usability and performance in microservice scenarios. However, ShenYu's support for Kubernetes is still relatively weak.</p>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="tasks">Tasks<a href="https://shenyu.apache.org/news/Apache-ShenYu-GSOC2023-2023-04-18#tasks" class="hash-link" aria-label="Direct link to Tasks" title="Direct link to Tasks" translate="no">​</a></h3>
-<ol>
-<li class="">Discuss with mentors, and complete the requirements design and technical design of shenyu-ingress-controller.</li>
-<li class="">Complete the initial version of shenyu-ingress-controller, implement the reconcile of k8s ingress api, and make ShenYu as the ingress gateway of k8s.</li>
-<li class="">Complete the ci test of shenyu-ingress-controller, verify the correctness of the code.</li>
-</ol>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="relevant-skills">Relevant Skills<a href="https://shenyu.apache.org/news/Apache-ShenYu-GSOC2023-2023-04-18#relevant-skills" class="hash-link" aria-label="Direct link to Relevant Skills" title="Direct link to Relevant Skills" translate="no">​</a></h3>
-<ol>
-<li class="">Know the use of Apache ShenYu</li>
-<li class="">Familiar with Java and Golang</li>
-<li class="">Familiar with Kubernetes and can use java or golang to develop Kubernetes Controller</li>
-</ol>]]></content:encoded>
-            <category>Apache ShenYu</category>
-            <category>GSOC 2023</category>
         </item>
     </channel>
 </rss>

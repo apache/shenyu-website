@@ -4,10 +4,35 @@
         <title>Apache ShenYu Blog</title>
         <link>https://shenyu.apache.org/zh/news</link>
         <description>Apache ShenYu Blog</description>
-        <lastBuildDate>Tue, 24 Nov 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 25 Nov 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>zh</language>
+        <item>
+            <title><![CDATA[我在 Apache ShenYu 社区的这几个月]]></title>
+            <link>https://shenyu.apache.org/zh/news/Apache-ShenYu-Committer-2026-11-25</link>
+            <guid>https://shenyu.apache.org/zh/news/Apache-ShenYu-Committer-2026-11-25</guid>
+            <pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[SiGuo Duan 回顾自己从改 CI 开始参与 ShenYu 的经历。]]></description>
+            <content:encoded><![CDATA[<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="个人介绍">个人介绍<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-Committer-2026-11-25#%E4%B8%AA%E4%BA%BA%E4%BB%8B%E7%BB%8D" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
+<p>大家好，我是段嗣国，GitHub 账号为 <a href="https://github.com/Duansg" target="_blank" rel="noopener noreferrer" class="">Duansg</a>。目前从事于电商行业，主要聚焦在亿级商品中台业务的数据处理及管理的研发领域。很荣幸收到社区的邀请，成为 Apache ShenYu 的 Committer。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="初识-apache-shenyu">初识 Apache ShenYu<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-Committer-2026-11-25#%E5%88%9D%E8%AF%86-apache-shenyu" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
+<p>最初开始参与 ShenYu 从构建和测试流程入手。最初的几次改动都很小，主要是减少 CI 中重复执行的任务，让开发者在更新代码后能更快看到测试结果。随着对项目逐渐熟悉，我开始跟着社区里的问题读源码，也慢慢把服务注册、配置同步和网关处理请求的过程串了起来。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="开源贡献与成长">开源贡献与成长<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-Committer-2026-11-25#%E5%BC%80%E6%BA%90%E8%B4%A1%E7%8C%AE%E4%B8%8E%E6%88%90%E9%95%BF" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
+<p>除了早期的 CI 优化，我也参与了几项网关功能的改进。</p>
+<ul>
+<li class="">在服务注册和配置同步方面，修复了上游实例上下线后状态没有正确保存的问题，让服务重新注册时也能保留原有的元数据启停设置。</li>
+<li class="">在日志插件方面，补充了队列积压和入队丢弃的监控指标，完善了采样率校验以及请求、响应日志的大小限制。</li>
+<li class="">在请求处理方面，修复了 URL 重写时部分参数编码发生变化的问题，并完善了网关插件和 SDK 对空 JSON 请求体、无响应体等情况的处理。</li>
+</ul>
+<p>一次关于服务注册的评审让我印象很深。社区伙伴提醒我，验证实例下线时，也值得把它重新上线的过程走一遍。后来再看类似的改动，我也会把这两个方向放在一起考虑。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="致谢">致谢<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-Committer-2026-11-25#%E8%87%B4%E8%B0%A2" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
+<p>感谢 Hongyu Liu（Aias00）在参与过程中给予的指导与帮助，也感谢 Apache ShenYu 社区的每一位成员。无论是代码评审中的细致建议，还是日常技术交流中的经验分享，都让我受益匪浅。感谢大家共同营造了一个开放、友好且乐于协作的开源社区。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="未来展望">未来展望<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-Committer-2026-11-25#%E6%9C%AA%E6%9D%A5%E5%B1%95%E6%9C%9B" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
+<p>衷心感谢各位社区伙伴的耐心 Review 和悉心指导。成为 Committer 以后，期望和 Apache ShenYu 一起继续秉持开源精神，吸引更多优秀的开发者，共同打造一个技术领先且充满活力的社区。</p>
+<p>也希望下次能在社区里一起聊聊你碰到的问题。<a href="https://shenyu.apache.org/zh/community/contributor-guide/" target="_blank" rel="noopener noreferrer" class="">ShenYu 贡献者指南</a> · <a href="https://github.com/apache/shenyu/issues" target="_blank" rel="noopener noreferrer" class="">GitHub Issues</a></p>]]></content:encoded>
+            <category>Apache ShenYu</category>
+        </item>
         <item>
             <title><![CDATA[从 OSPP 到 Apache ShenYu Committer]]></title>
             <link>https://shenyu.apache.org/zh/news/Apache-ShenYu-Committer-2026-11-24</link>
@@ -2314,55 +2339,6 @@ GitHub: <a href="https://github.com/apache/shenyu" target="_blank" rel="noopener
 <p><img decoding="async" loading="lazy" alt="ospp-2023.jpg" src="https://shenyu.apache.org/zh/assets/images/ospp-2023-109ea4dd83da92196b9ab95a9398a180.jpg" width="2256" height="1279" class="img_ev3q"></p>]]></content:encoded>
             <category>Apache ShenYu</category>
             <category>OSPP 2023</category>
-        </item>
-        <item>
-            <title><![CDATA[【Google Summer of Code 与 Apache ShenYu 课题来袭｜邀您探索高性能网关】]]></title>
-            <link>https://shenyu.apache.org/zh/news/Apache-ShenYu-GSOC2023-2023-04-18</link>
-            <guid>https://shenyu.apache.org/zh/news/Apache-ShenYu-GSOC2023-2023-04-18</guid>
-            <pubDate>Tue, 18 Apr 2023 00:00:00 GMT</pubDate>
-            <description><![CDATA[Apache ShenYu GSOC 2023]]></description>
-            <content:encoded><![CDATA[<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="google-summer-of-code--apache-shenyu-springcloud-e2e-task-is-coming--invite-you-to-explore-the-high-performance-gateway">Google Summer of Code &amp; Apache ShenYu springcloud e2e task is coming | Invite you to explore the high performance gateway<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-GSOC2023-2023-04-18#google-summer-of-code--apache-shenyu-springcloud-e2e-task-is-coming--invite-you-to-explore-the-high-performance-gateway" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h2>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="description">Description<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-GSOC2023-2023-04-18#description" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
-<p>Shenyu is a native API gateway for service proxy, protocol translation and API governance. but Shenyu lack of End-To-End Tests.</p>
-<p>Relevant skills：</p>
-<ul>
-<li class="">Understand the architecture of ShenYu</li>
-<li class="">Understand SpringCloud micro-service and ShenYu SpringCloud proxy plugin.</li>
-<li class="">Understand ShenYu e2e framework and architecture.</li>
-</ul>
-<p>How to coding</p>
-<ul>
-<li class="">please refer to <code>org.apache.shenyu.e2e.testcase.plugin.DividePluginCases</code></li>
-</ul>
-<p>How to test</p>
-<ul>
-<li class="">start shenyu admin in docker</li>
-<li class="">start shenyu boostrap in docker</li>
-<li class="">run test case <code>org.apache.shenyu.e2e.testcase.plugin.PluginsTest#testDivide</code></li>
-</ul>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="task-list">Task List<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-GSOC2023-2023-04-18#task-list" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
-<ol>
-<li class="">develop e2e tests of the springcloud plug-in.</li>
-<li class="">write shenyu e2e springcloud plugin documentation in shenyu-website.</li>
-<li class="">refactor the existing plugin test cases.</li>
-</ol>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="design-and-implement-shenyu-ingress-controller-in-k8s">Design and implement shenyu ingress-controller in k8s<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-GSOC2023-2023-04-18#design-and-implement-shenyu-ingress-controller-in-k8s" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h2>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="background">Background<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-GSOC2023-2023-04-18#background" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
-<p>Apache ShenYu is a Java native API Gateway for service proxy, protocol conversion and API governance. Currently, ShenYu has good usability and performance in microservice scenarios. However, ShenYu's support for Kubernetes is still relatively weak.</p>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="tasks">Tasks<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-GSOC2023-2023-04-18#tasks" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
-<ol>
-<li class="">Discuss with mentors, and complete the requirements design and technical design of shenyu-ingress-controller.</li>
-<li class="">Complete the initial version of shenyu-ingress-controller, implement the reconcile of k8s ingress api, and make ShenYu as the ingress gateway of k8s.</li>
-<li class="">Complete the ci test of shenyu-ingress-controller, verify the correctness of the code.</li>
-</ol>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="relevant-skills">Relevant Skills<a href="https://shenyu.apache.org/zh/news/Apache-ShenYu-GSOC2023-2023-04-18#relevant-skills" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
-<ol>
-<li class="">Know the use of Apache ShenYu</li>
-<li class="">Familiar with Java and Golang</li>
-<li class="">Familiar with Kubernetes and can use java or golang to develop Kubernetes Controller</li>
-</ol>]]></content:encoded>
-            <category>Apache ShenYu</category>
-            <category>GSOC 2023</category>
         </item>
     </channel>
 </rss>

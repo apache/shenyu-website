@@ -140,7 +140,7 @@ divide 规则示例，通用规则配置请参考[选择器和规则](../../user
 状态码只能在响应头尚未写回时设置。一旦流式响应已经开始下发，之后到期的期限只能截断响应体，而无法替换客户端已经收到的状态码。
 
 * 普通请求的每一次尝试受 `timeout`（默认 3000 毫秒）约束。使用默认 `current` 策略时，重试次数耗尽返回 `HTTP 408`；总预算先到期则返回 `HTTP 504`。
-* 慢速流式响应（SSE、长轮询）是另一种情况。只要读取持续完成，活跃的流可以超过 `timeout`。在 `v2.7.2` 中，应按预期流时长设置传输层超时。在 `2.7.3-SNAPSHOT` 中，可设置正的 `requestTimeout` 来约束含响应体在内的整个序列；`requestTimeout: 0` 时整请求计时器关闭，但每次尝试仍是 body-aware，并受 `timeout` 上限约束。仅禁用 `shenyu.httpclient.responseTimeout` 并不会移除传输层的读取期限（`shenyu.httpclient.readTimeout` 与各 idle 阈值）。
+* 慢速流式响应（SSE、长轮询）是另一种情况。在 `v2.7.2` 中，或 `2.7.3-SNAPSHOT` 未设置 `requestTimeout` 时，只要读取持续完成，活跃的流就可以超过 `timeout`。在 `v2.7.2` 中，应按预期流时长设置传输层超时。在 `2.7.3-SNAPSHOT` 中，可设置正的 `requestTimeout` 来约束含响应体在内的整个序列；`requestTimeout: 0` 时整请求计时器关闭，但每次尝试仍是 body-aware，并受 `timeout` 上限约束。仅禁用 `shenyu.httpclient.responseTimeout` 并不会移除传输层的读取期限（`shenyu.httpclient.readTimeout` 与各 idle 阈值）。
 
 ## 2.5 示例
 

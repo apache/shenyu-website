@@ -379,7 +379,7 @@ HttpClient连接池配置。连接池按远端地址区分，因此 `maxConnecti
 
 `shenyu.httpclient.pool-groups` 可选地定义额外的命名连接池，让不同 divide 规则使用不同的连接预算，而不共享 `pool`：
 
-* 每个分组必须使用 `FIXED` 类型、配置为正数的 `maxConnections`，且使用区别于 `shenyu-proxy` 的唯一名称；最多支持 16 个分组。
+* 每个分组必须使用 `FIXED` 类型、配置为正数的 `maxConnections`，且使用区别于 `shenyu-proxy` 的唯一名称；最多支持 16 个分组。`maxPendingAcquires` 必须省略或为正数；`0` 和所有负数（包括 `-1`）都会导致启动失败。
 * divide 规则通过 `poolGroup` 处理字段选择分组；未知的分组名称会返回 HTTP 503，而不会回退到共享池。
 * 分组定义只在应用启动时读取一次；分组同样可以开启 `metrics`。
 

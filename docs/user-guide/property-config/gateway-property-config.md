@@ -374,7 +374,7 @@ In `2.7.3-SNAPSHOT`, `ELASTIC` is retained as a legacy name but honors the same 
 
 `shenyu.httpclient.pool-groups` optionally defines additional named pools, so different divide rules can use different connection budgets instead of the shared `pool`:
 
-* Every group must use the `FIXED` type, configure a positive `maxConnections`, and use a unique name other than `shenyu-proxy`; at most 16 groups are accepted.
+* Every group must use the `FIXED` type, configure a positive `maxConnections`, and use a unique name other than `shenyu-proxy`; at most 16 groups are accepted. `maxPendingAcquires` must be omitted or strictly positive; `0` and negative values (including `-1`) are rejected at startup.
 * A divide rule selects its group with the `poolGroup` handle; an unknown group name returns HTTP 503 instead of falling back to the shared pool.
 * Definitions are read at application startup only, and a group can enable `metrics` the same way the shared pool does.
 

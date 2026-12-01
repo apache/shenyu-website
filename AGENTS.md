@@ -11,7 +11,7 @@ Read the [README](README.md) and the [Issue and Pull Request guide](community/2-
 
 ## Validate changes
 
-- Follow the [build workflow](.github/workflows/deploy.yml) for the Node.js version and Yarn setup. Run `yarn lint` for Markdown changes.
+- Follow the [build workflow](.github/workflows/deploy.yml) for the Node.js version and Yarn setup. For Markdown changes, install `markdownlint-cli@0.25.0` as shown in the [lint workflow](.github/workflows/lint.yml), then run `yarn lint`.
 - Run `yarn build` for changes to rendered pages, navigation, or site configuration. Check the build output for warnings related to your changes, including broken links. Preview the affected locales when the rendered output changes.
 - In the PR, link the relevant issue and report the commands you actually ran, their results, and any relevant checks you skipped.
 

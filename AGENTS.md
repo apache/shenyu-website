@@ -5,7 +5,7 @@ Read the [README](README.md) and the [Issue and Pull Request guide](community/2-
 ## Edit the right docs
 
 - Current ShenYu docs live in `docs/`. Check the corresponding Chinese page under `i18n/zh/docusaurus-plugin-content-docs/current/` when you change user-facing instructions or behavior. Use the translation directory for the same content plugin when editing other sections.
-- Released docs live in `versioned_docs/`, with Chinese translations in the matching version directory under `i18n/zh/docusaurus-plugin-content-docs/`. Update only the releases the change applies to.
+- Released ShenYu docs live in `versioned_docs/`, with Chinese translations in the matching version directory under `i18n/zh/docusaurus-plugin-content-docs/`. The Go, .NET, and Rust SDK docs have separate `shenyuClient*_versioned_docs/` directories; check the corresponding content plugin and translation directories. Update only the releases the change applies to.
 - Preserve front matter, page IDs, and explicit heading anchors unless the change requires updating them. If you move or rename a page, check inbound links and sidebar entries.
 - Verify configuration keys, defaults, and examples against the ShenYu source or release they describe. State what you could not verify rather than guessing.
 

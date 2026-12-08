@@ -28,7 +28,7 @@ jobs:
         name: Setup Node
         uses: actions/setup-node@v2.4.0
         with:
-          node-version: "20"
+          node-version: "22"
       - 
         name: Setup Dependencies
         run: yarn install

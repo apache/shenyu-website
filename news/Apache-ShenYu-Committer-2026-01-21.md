@@ -63,7 +63,7 @@ Secondly, keep paying attention to the project, follow the project's issue list,
 
 If you also want to contribute to Apache ShenYu, you can start from the following points:
 
-- Read the [Contributor Guide](https://shenyu.apache.org/en/community/contributor-guide)
+- Read the [Contributor Guide](https://shenyu.apache.org/community/contributor-guide/)
 - Participate in [GitHub Issues](https://github.com/apache/shenyu/issues) discussions to find contribution opportunities suitable for you
 
 ### Conclusion

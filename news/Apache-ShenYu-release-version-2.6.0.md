@@ -28,7 +28,7 @@ Six months later, Apache ShenYu released version 2.6.0, which submitted a total 
 
 1. Supports the plug-in upload function and gateway hot load plug-in
 
-> the specific use please see: https://shenyu.apache.org/zh/docs/next/developer/custom-plugin
+> the specific use please see: https://shenyu.apache.org/zh/docs/developer/custom-plugin
 >
 > specific pr please see: https://github.com/apache/shenyu/pull/4392
 
@@ -51,7 +51,7 @@ sheneyu:
 
 4. Add the TCP plug-in
 
-> the specific use please see: https://shenyu.apache.org/zh/docs/next/plugin-center/proxy/tcp-plugin
+> the specific use please see: https://shenyu.apache.org/zh/docs/plugin-center/proxy/tcp-plugin
 >
 > specific pr please see: https://github.com/apache/shenyu/pull/4607
 >
@@ -153,7 +153,7 @@ shenyu:
       matchMode: antPathMatch
 ```
 
-> the specific use please see: https://shenyu.apache.org/zh/docs/next/user-guide/property-config/client-property-config
+> the specific use please see: https://shenyu.apache.org/zh/docs/user-guide/property-config/client-property-config
 >
 > specific pr please see: https://github.com/apache/shenyu/pull/4417
 >
@@ -209,7 +209,7 @@ shenyu:
 
 7. Generate a plug-in string using base64 and store it in the plug-in data
 
-> the specific use please see: https://shenyu.apache.org/zh/docs/next/developer/custom-plugin
+> the specific use please see: https://shenyu.apache.org/zh/docs/developer/custom-plugin
 >
 > specific pr please see: https://github.com/apache/shenyu/pull/4473
 
@@ -302,7 +302,7 @@ shenyu:
 
 > specific pr please see: https://github.com/apache/shenyu/pull/4705
 >
-> the specific use please see: https://shenyu.apache.org/zh/docs/next/plugin-center/proxy/spring-cloud-plugin
+> the specific use please see: https://shenyu.apache.org/zh/docs/plugin-center/proxy/spring-cloud-plugin
 >
 > ```yaml
 > shenyu:

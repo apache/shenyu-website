@@ -26,7 +26,7 @@ slug: Apache-ShenYu-Committer-2022-04-20
 
 ### 相知
 
-ShenYu是一个异步的，高性能的，跨语言的，响应式的API网关，其坚持插件化、全链路异步化的设计理念，目前已经集成了很多插件供用户选择，如果已有插件不满足需求，可以对着[官网文档](https://ShenYu.apache.org/zh/docs/next/developer/custom-plugin/) 自己上手做定制化开发。
+ShenYu是一个异步的，高性能的，跨语言的，响应式的API网关，其坚持插件化、全链路异步化的设计理念，目前已经集成了很多插件供用户选择，如果已有插件不满足需求，可以对着[官网文档](https://ShenYu.apache.org/zh/docs/developer/custom-plugin/) 自己上手做定制化开发。
 
 ShenYu社区是活跃的、友善的，为了让更多的同学成为Contributor/Commiter，在github的[issues](https://github.com/apache/incubator-ShenYu/issues) 页面时不时就有[新任务](https://github.com/apache/incubator-ShenYu/issues?q=is%3Aopen+is%3Aissue+label%3A%22status%3A+volunteer+wanted%22) 发布，其中有不少[非常适合新人的任务](https://github.com/apache/incubator-ShenYu/issues?q=is%3Aopen+is%3Aissue+label%3A%22status%3A+volunteer+wanted%22+label%3A%22good+first+issue%22) 。即使发布的任务对你来说有一定难度，你仍然可以尝试提交PR，社区的小伙伴会review你的PR并提供一些指导建议，帮助你在思想碰撞中提升自己。
 
@@ -47,7 +47,7 @@ ShenYu社区是活跃的、友善的，为了让更多的同学成为Contributor
 
 1. 初窥门径
 
-   从官网文档开始，首先是[admin/bootstrap的部署](https://ShenYu.apache.org/zh/docs/next/deployment/deployment-local/) ，其次选择一种你最熟悉的方式[接入ShenYu](https://ShenYu.apache.org/zh/docs/next/quick-start/quick-start-dubbo/) ，最后发起请求，验证是否接入成功。
+   从官网文档开始，首先是[admin/bootstrap的部署](https://ShenYu.apache.org/zh/docs/deployment/deployment-local/) ，其次选择一种你最熟悉的方式[接入ShenYu](https://ShenYu.apache.org/zh/docs/quick-start/quick-start-dubbo/) ，最后发起请求，验证是否接入成功。
 
 2. 驾轻就熟
    

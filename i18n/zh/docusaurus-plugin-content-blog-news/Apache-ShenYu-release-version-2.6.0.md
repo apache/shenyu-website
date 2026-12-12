@@ -27,7 +27,7 @@ slug: Apache-ShenYu-release-version-2.6.0
 
 1.支持插件上传功能，支持网关热加载插件
 
-> 具体使用请查看：https://shenyu.apache.org/zh/docs/next/developer/custom-plugin
+> 具体使用请查看：https://shenyu.apache.org/zh/docs/developer/custom-plugin
 >
 > 具体pr请查看：https://github.com/apache/shenyu/pull/4392
 
@@ -50,7 +50,7 @@ sheneyu:
 
 4.添加TCP插件
 
-> 具体使用请查看：https://shenyu.apache.org/zh/docs/next/plugin-center/proxy/tcp-plugin
+> 具体使用请查看：https://shenyu.apache.org/zh/docs/plugin-center/proxy/tcp-plugin
 >
 > 具体pr请查看：https://github.com/apache/shenyu/pull/4607
 >
@@ -152,7 +152,7 @@ shenyu:
       matchMode: antPathMatch
 ```
 
-> 具体使用请查看：https://shenyu.apache.org/zh/docs/next/user-guide/property-config/client-property-config
+> 具体使用请查看：https://shenyu.apache.org/zh/docs/user-guide/property-config/client-property-config
 >
 > 具体pr请查看：https://github.com/apache/shenyu/pull/4417
 >
@@ -208,7 +208,7 @@ shenyu:
 
 7.使用base64生成插件字符串，并存储到插件数据中
 
-> 具体使用请查看：https://shenyu.apache.org/zh/docs/next/developer/custom-plugin
+> 具体使用请查看：https://shenyu.apache.org/zh/docs/developer/custom-plugin
 >
 > 具体pr请查看：https://github.com/apache/shenyu/pull/4473
 
@@ -301,7 +301,7 @@ shenyu:
 
 > 具体pr请查看：https://github.com/apache/shenyu/pull/4705
 >
-> 具体使用请查看：https://shenyu.apache.org/zh/docs/next/plugin-center/proxy/spring-cloud-plugin
+> 具体使用请查看：https://shenyu.apache.org/zh/docs/plugin-center/proxy/spring-cloud-plugin
 >
 > ```yaml
 > shenyu:

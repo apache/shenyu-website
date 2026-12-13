@@ -26,7 +26,7 @@ Until December 2021, out of company needs and personal interests, I started to i
 
 ### Understanding
 
-ShenYu is an asynchronous, high-performance, cross-language, and responsive API gateway. It adheres to the design concept of plugin and full-link asynchronous. At present, many plugins have been integrated for users to choose. If the existing plugins does not meet your needs, you can start customized development by studying [the official website documents](https://ShenYu.apache.org/docs/next/developer/custom-plugin/) .
+ShenYu is an asynchronous, high-performance, cross-language, and responsive API gateway. It adheres to the design concept of plugin and full-link asynchronous. At present, many plugins have been integrated for users to choose. If the existing plugins does not meet your needs, you can start customized development by studying [the official website documents](https://ShenYu.apache.org/docs/developer/custom-plugin/) .
 
 The ShenYu community is active and friendly. In order to allow more people to become Contributor/Committer, [new tasks](https://github.com/apache/incubator-ShenYu/issues?q=is%3Aopen+is%3Aissue+label%3A%22status%3A+volunteer+wanted%22) are released from time to time on the [issues](https://github.com/apache/incubator-ShenYu/issues) page of Github. There are many [tasks for novices](https://github.com/apache/incubator-ShenYu/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22). Even if the released task is a little difficult for you, you can still try to submit a PR. The community members will review your PR and provide some guidance and suggestions to help you improve yourself in the collision of ideas.
 
@@ -47,7 +47,7 @@ First, I would like to thank the friends in community who helped me for free (in
 
 1. First meet
 
-   Starting from the official website documentation, the first is [admin/bootstrap deployment](https://ShenYu.apache.org/docs/next/deployment/deployment-local/) , and then choose a way that you are most familiar with [to access ShenYu](https://ShenYu.apache.org/docs/next/quick-start/quick-start-dubbo/), and finally send a request to verify whether the access is successful.
+   Starting from the official website documentation, the first is [admin/bootstrap deployment](https://ShenYu.apache.org/docs/deployment/deployment-local/) , and then choose a way that you are most familiar with [to access ShenYu](https://ShenYu.apache.org/docs/quick-start/quick-start-dubbo/), and finally send a request to verify whether the access is successful.
 
 2. Familiar
    

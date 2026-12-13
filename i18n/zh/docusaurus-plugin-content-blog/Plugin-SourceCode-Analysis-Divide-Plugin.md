@@ -11,7 +11,7 @@ date: 2022-04-13
 
 <!-- truncate -->
 
-`ShenYu` 网关使用 `divide` 插件来处理 `http` 请求。你可以查看官方文档 [Http快速开始](https://shenyu.apache.org/zh/docs/next/quick-start/quick-start-http) 了解如何使用该插件。
+`ShenYu` 网关使用 `divide` 插件来处理 `http` 请求。你可以查看官方文档 [Http快速开始](https://shenyu.apache.org/zh/docs/quick-start/quick-start-http) 了解如何使用该插件。
 
 > 本文基于`shenyu-2.4.3`版本进行源码分析，官网的介绍请参考 [Http服务接入](https://shenyu.apache.org/zh/docs/user-guide/proxy/http-proxy) 。
 
@@ -802,7 +802,7 @@ public class DivideRuleHandle implements RuleHandle {
 
 `divide`插件是网关用于处理 `http协议`请求的核心处理插件。
 
-以官网提供的案例 [Http快速开始](https://shenyu.apache.org/zh/docs/next/quick-start/quick-start-http) 为例，一个直连请求如下：
+以官网提供的案例 [Http快速开始](https://shenyu.apache.org/zh/docs/quick-start/quick-start-http) 为例，一个直连请求如下：
 
 ```
 GET http://localhost:8189/order/findById?id=100

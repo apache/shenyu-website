@@ -1128,7 +1128,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
         <content type="html"><![CDATA[<blockquote>
 <p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
 </blockquote>
-<p><code>ShenYu</code> 网关使用 <code>divide</code> 插件来处理 <code>http</code> 请求。你可以查看官方文档 <a href="https://shenyu.apache.org/zh/docs/next/quick-start/quick-start-http" target="_blank" rel="noopener noreferrer" class="">Http快速开始</a> 了解如何使用该插件。</p>
+<p><code>ShenYu</code> 网关使用 <code>divide</code> 插件来处理 <code>http</code> 请求。你可以查看官方文档 <a href="https://shenyu.apache.org/zh/docs/quick-start/quick-start-http" target="_blank" rel="noopener noreferrer" class="">Http快速开始</a> 了解如何使用该插件。</p>
 <blockquote>
 <p>本文基于<code>shenyu-2.4.3</code>版本进行源码分析，官网的介绍请参考 <a href="https://shenyu.apache.org/zh/docs/user-guide/proxy/http-proxy" target="_blank" rel="noopener noreferrer" class="">Http服务接入</a> 。</p>
 </blockquote>
@@ -1291,7 +1291,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
 <p>接下来就分析<code>divide</code>插件是如何根据这些信息向<code>http</code>服务发起调用。</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="2-服务调用">2. 服务调用<a href="https://shenyu.apache.org/zh/blog/Plugin-SourceCode-Analysis-Divide-Plugin#2-%E6%9C%8D%E5%8A%A1%E8%B0%83%E7%94%A8" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
 <p><code>divide</code>插件是网关用于处理 <code>http协议</code>请求的核心处理插件。</p>
-<p>以官网提供的案例 <a href="https://shenyu.apache.org/zh/docs/next/quick-start/quick-start-http" target="_blank" rel="noopener noreferrer" class="">Http快速开始</a> 为例，一个直连请求如下：</p>
+<p>以官网提供的案例 <a href="https://shenyu.apache.org/zh/docs/quick-start/quick-start-http" target="_blank" rel="noopener noreferrer" class="">Http快速开始</a> 为例，一个直连请求如下：</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">GET http://localhost:8189/order/findById?id=100</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">Accept: application/json</span><br></div></code></pre></div></div>
 <p>通过<code>ShenYu</code>网关代理后，请求如下：</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">GET http://localhost:9195/http/order/findById?id=100</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">Accept: application/json</span><br></div></code></pre></div></div>

@@ -5,12 +5,12 @@
 
 This project keeps all sources used for building up Apache ShenYu official website which's served at <https://shenyu.apache.org/>. 
 
-This website is built using [Docusaurus 2](https://docusaurus.io/), a modern static website generator.
+This website is built using [Docusaurus 3](https://docusaurus.io/), a modern static website generator.
 
 ## Requirements
 
-- Node.js version >= 12.13.0 or above (which can be checked by running node -v).
-- Yarn version >= 1.5 (which can be checked by running yarn --version).
+- Node.js 22, matching the [website build workflow](.github/workflows/deploy.yml). Check with `node -v`.
+- Yarn Classic (1.22.x). Check with `yarn --version`.
 
 ## Installation
 

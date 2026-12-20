@@ -62,7 +62,7 @@ In the previous version, only HTTP access is supported, but  the registry access
 - Nacos is added as the registration center to access Soul gateway.
 - Consul is added as the registration center to access Soul gateway.
 - Etcd is added as the registration center to access Soul gateway.
-- Please refer to https://shenyu.apache.org/en/projects/shenyu/register-center-design/
+- Please refer to https://shenyu.apache.org/docs/design/register-center-design/
 
 ## Soul data synchronization
 

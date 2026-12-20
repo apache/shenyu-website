@@ -61,7 +61,7 @@ cover: "/img/architecture/shenyu-framework.png"
 - 新增 `Nacos` 作为注册中心的方式接入`soul`网关。
 - 新增 `Consul` 作为注册中心的方式接入`soul`网关。
 - 新增 `Etcd` 作为注册中心的方式接入`soul`网关。
-- 使用方式请参考: https://shenyu.apache.org/zh/projects/shenyu/register-center-design/
+- 使用方式请参考: https://shenyu.apache.org/zh/docs/design/register-center-design/
 
 ## Soul 数据同步
 

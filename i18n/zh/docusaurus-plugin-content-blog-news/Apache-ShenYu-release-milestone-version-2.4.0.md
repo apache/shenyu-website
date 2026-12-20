@@ -60,7 +60,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 然后可以采用 `Match`，`=`，`SpEL`，`Regex`，`Groovy`等匹配方式，匹配出你所预想的数据。
 
-多组匹配添加可以使用`And/Or`的匹配策略。上述都是采用`SPI的设计思想`，用户可以`自主进行扩展` :更多的请查看 : https://shenyu.apache.org/zh/projects/shenyu/selector-and-rule/
+多组匹配添加可以使用`And/Or`的匹配策略。上述都是采用`SPI的设计思想`，用户可以`自主进行扩展` :更多的请查看 : https://shenyu.apache.org/zh/docs/user-guide/admin-usage/selector-and-rule/
 
 其过程图如下 :
 
@@ -95,7 +95,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Divide插件
 
- `Divide`插件,是用来专门代理 `http/https/websocket` 等方式请求 `Apache ShenYu` 网关的插件。 它具有 `负载均衡`，`流量预热`, `节点发现`，`超时重试`，`超时控制` 等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` -->`Divide插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/http-proxy/
+ `Divide`插件,是用来专门代理 `http/https/websocket` 等方式请求 `Apache ShenYu` 网关的插件。 它具有 `负载均衡`，`流量预热`, `节点发现`，`超时重试`，`超时控制` 等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` -->`Divide插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/proxy/divide-plugin/
 
 ```xml
 <dependency>
@@ -112,7 +112,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Dubbo插件
 
- `Dubbo`插件，是`Apache ShenYu`网关将 `http/https` 请求转换成 `dubbo`协议的插件 。 它采用了`Dubbo泛化`调用的机制，整合了 `Dubbo的客户端`，具有`服务发现`，`负载均衡` 等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `dubbo插件`将其设置为 `开启`,并且配置上`注册中心`, 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/dubbo-proxy/
+ `Dubbo`插件，是`Apache ShenYu`网关将 `http/https` 请求转换成 `dubbo`协议的插件 。 它采用了`Dubbo泛化`调用的机制，整合了 `Dubbo的客户端`，具有`服务发现`，`负载均衡` 等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `dubbo插件`将其设置为 `开启`,并且配置上`注册中心`, 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/proxy/dubbo-plugin/
 
 ```xml
  <!-- apache shenyu alibaba dubbo plugin start-->
@@ -131,7 +131,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### SpringCloud插件
 
- `SpringCloud`插件，是`Apache ShenYu`网关代理 `SpringCloud`微服务业务的插件 。 它整合了 `SpringCloud`的注册中心，以及负载均衡服务，实现了服务的代理。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `SpringCloud插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/spring-cloud-proxy/
+ `SpringCloud`插件，是`Apache ShenYu`网关代理 `SpringCloud`微服务业务的插件 。 它整合了 `SpringCloud`的注册中心，以及负载均衡服务，实现了服务的代理。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `SpringCloud插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/proxy/spring-cloud-plugin/
 
 ```xml
  <dependency>
@@ -143,7 +143,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### GRPC插件
 
- `GRPC`插件，是`Apache ShenYu`网关将 `http/https` 请求转换成 `GRPC`协议的插件 。 它整合了 `GRPC` 客户端，实现了 `GRPC`服务的代理。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `GRPC插件`将其设置为 `开启`。 更详细的介绍请看 :https://shenyu.apache.org/zh/projects/shenyu/grpc-proxy/
+ `GRPC`插件，是`Apache ShenYu`网关将 `http/https` 请求转换成 `GRPC`协议的插件 。 它整合了 `GRPC` 客户端，实现了 `GRPC`服务的代理。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `GRPC插件`将其设置为 `开启`。 更详细的介绍请看 :https://shenyu.apache.org/zh/docs/plugin-center/proxy/grpc-plugin/
 
 ```xml
  <dependency>
@@ -155,7 +155,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Tars插件
 
-  `Tars`插件，是`Apache ShenYu`网关将 `http/https` 请求转换成 `Tars`协议的插件 。 `Tars`是腾讯开源的 RPC框架， 该插件整合了 `Tars-JAVA` 客户端，实现了 `Tars`服务的代理。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Tars插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/tars-proxy/
+  `Tars`插件，是`Apache ShenYu`网关将 `http/https` 请求转换成 `Tars`协议的插件 。 `Tars`是腾讯开源的 RPC框架， 该插件整合了 `Tars-JAVA` 客户端，实现了 `Tars`服务的代理。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Tars插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/proxy/tars-plugin/
 
 ```xml
   <dependency>
@@ -168,7 +168,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Sofa插件
 
-  `Sofa`插件，是`Apache ShenYu`网关将 `http/https` 请求转换成 `Sofa-RPC`协议的插件 。 它采用了`Sofa泛化`调用的机制，整合了 `Sofa-RPC的客户端`，具有`服务发现`，`负载均衡` 等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `sofa插件`将其设置为 `开启`，并且配置上`注册中心`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/sofa-proxy/
+  `Sofa`插件，是`Apache ShenYu`网关将 `http/https` 请求转换成 `Sofa-RPC`协议的插件 。 它采用了`Sofa泛化`调用的机制，整合了 `Sofa-RPC的客户端`，具有`服务发现`，`负载均衡` 等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `sofa插件`将其设置为 `开启`，并且配置上`注册中心`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/proxy/sofa-plugin/
 
 ```xml
   <dependency>
@@ -182,7 +182,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Hystrix插件
 
-`Hystrix`插件，是`Apache ShenYu`网关整合`Hystrix`框架，提供请求熔断的功能，`Hystrix`熔断参数可动态化配置。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Hystrix插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/hystrix-plugin/
+`Hystrix`插件，是`Apache ShenYu`网关整合`Hystrix`框架，提供请求熔断的功能，`Hystrix`熔断参数可动态化配置。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Hystrix插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/fault-tolerance/hystrix-plugin/
 
 ```xml
 <dependency>
@@ -194,7 +194,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Sentinel插件
 
-`Sentinel`插件，是`Apache ShenYu`网关整合`Sentinel`框架，提供请求熔断限流的功能，`Sentinel`熔断限流参数可动态化配置。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Sentinel插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/sentinel-plugin/
+`Sentinel`插件，是`Apache ShenYu`网关整合`Sentinel`框架，提供请求熔断限流的功能，`Sentinel`熔断限流参数可动态化配置。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Sentinel插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/fault-tolerance/sentinel-plugin/
 
 ```xml
 <dependency>
@@ -206,7 +206,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Resilience4j插件
 
-`Resilience4j`插件，是`Apache ShenYu`网关整合`Resilience4j`框架，提供请求熔断限流的功能，`Resilience4j`熔断限流参数可动态化配置。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Resilience4j插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/resilience4j-plugin/
+`Resilience4j`插件，是`Apache ShenYu`网关整合`Resilience4j`框架，提供请求熔断限流的功能，`Resilience4j`熔断限流参数可动态化配置。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Resilience4j插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/fault-tolerance/resilience4j-plugin/
 
 ```xml
 <dependency>
@@ -218,7 +218,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### RateLimiter插件
 
-`RateLimiter`插件，是`Apache ShenYu`网关使用`redis`，提供请求集群限流的功能，限流算法策略有：`令牌桶算法`,`并发限流`，`漏桶算法`，`滑动窗口算法`。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `RateLimiter插件`将其设置为 `开启`，并且配置上`redis`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/rate-limiter-plugin/
+`RateLimiter`插件，是`Apache ShenYu`网关使用`redis`，提供请求集群限流的功能，限流算法策略有：`令牌桶算法`,`并发限流`，`漏桶算法`，`滑动窗口算法`。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `RateLimiter插件`将其设置为 `开启`，并且配置上`redis`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/fault-tolerance/rate-limiter-plugin/
 
 ```xml
 <dependency>
@@ -232,7 +232,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Waf插件
 
-`Waf`插件，是`Apache ShenYu`网关，用来对流量实现防火墙，主要用来拦截非法请求，或者异常请求，并且给与相关的拒绝策略，它提供了黑白名单配置的功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Waf插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/waf-plugin/
+`Waf`插件，是`Apache ShenYu`网关，用来对流量实现防火墙，主要用来拦截非法请求，或者异常请求，并且给与相关的拒绝策略，它提供了黑白名单配置的功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Waf插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/security/waf-plugin/
 
 ```xml
 <dependency>
@@ -244,7 +244,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Sign插件
 
-`Sign`插件，是`Apache ShenYu`网关，用来对请求进行签名认证。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Sign插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/sign-plugin/
+`Sign`插件，是`Apache ShenYu`网关，用来对请求进行签名认证。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `Sign插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/security/sign-plugin/
 
 ```xml
 <dependency>
@@ -256,7 +256,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### JWT插件
 
-`JWT`插件，是`Apache ShenYu`网关，是针对 `http` 请求头的 `token` 属性或者是 `authorization` 属性携带值进行鉴权判断，兼容 `OAuth2.0`。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `jwt插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/jwt-plugin/
+`JWT`插件，是`Apache ShenYu`网关，是针对 `http` 请求头的 `token` 属性或者是 `authorization` 属性携带值进行鉴权判断，兼容 `OAuth2.0`。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `jwt插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/security/jwt-plugin/
 
 ```xml
 <dependency>
@@ -268,7 +268,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### OAuth2插件
 
-`OAuth2`插件，是`Apache ShenYu`网关，使用 `Webflux OAuth2`客户端实现，用于支持 `OAuth2` 协议。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `oauth2插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/oauth2-plugin/
+`OAuth2`插件，是`Apache ShenYu`网关，使用 `Webflux OAuth2`客户端实现，用于支持 `OAuth2` 协议。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `oauth2插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/security/oauth2-plugin/
 
 ```xml
 <dependency>
@@ -282,7 +282,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Rewrite插件
 
-`Rewrite`插件，是`Apache ShenYu`网关，支持使用正则表达式来重写`URI`的插件。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `rewrite插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/rewrite-plugin/
+`Rewrite`插件，是`Apache ShenYu`网关，支持使用正则表达式来重写`URI`的插件。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `rewrite插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/http-process/rewrite-plugin/
 
 ```xml
 <dependency>
@@ -294,7 +294,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Redirect插件
 
-`Redirect`插件，是`Apache ShenYu`网关，将请求进行重定向的插件，支持网关内部接口与外部地址。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `redirect插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/redirect-plugin/
+`Redirect`插件，是`Apache ShenYu`网关，将请求进行重定向的插件，支持网关内部接口与外部地址。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `redirect插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/http-process/redirect-plugin/
 
 ```xml
 <dependency>
@@ -306,7 +306,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Request插件
 
-`Request`插件，是`Apache ShenYu`网关容许用户对`请求参数`、`请求头` 以及 `Cookie` 进行`添加`、`修改`、`删除`等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `request插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/request-plugin/
+`Request`插件，是`Apache ShenYu`网关容许用户对`请求参数`、`请求头` 以及 `Cookie` 进行`添加`、`修改`、`删除`等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `request插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/http-process/request-plugin/
 
 ```xml
 <dependency>
@@ -318,7 +318,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Context-Path插件
 
-`Context-Path`插件，是`Apache ShenYu`网关，容许用户对请求路径上的 `Context-Path`,进行 `添加`、`修改`、`删除`等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `context_path插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/context-path-plugin/
+`Context-Path`插件，是`Apache ShenYu`网关，容许用户对请求路径上的 `Context-Path`,进行 `添加`、`修改`、`删除`等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `context_path插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/http-process/contextpath-plugin/
 
 ```xml
 <dependency>
@@ -330,7 +330,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Param-Mapping插件
 
-`Param-Mapping`插件，是`Apache ShenYu`网关，容许用户对请求体中的 `Body`,进行 `添加`、`修改`、`删除`字段等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `param_mapping插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/param-mapping-plugin/
+`Param-Mapping`插件，是`Apache ShenYu`网关，容许用户对请求体中的 `Body`,进行 `添加`、`修改`、`删除`字段等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `param_mapping插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/http-process/parammapping-plugin/
 
 ```xml
 <dependency>
@@ -342,7 +342,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### ModifyResponse插件
 
-`ModifyResponse`插件，是`Apache ShenYu`网关，用来对请求响应体中的 `响应头`,`状态码`，`响应内容`,进行 `添加`、`修改`、`删除`等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `modifyResponse插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/modify-response-plugin/
+`ModifyResponse`插件，是`Apache ShenYu`网关，用来对请求响应体中的 `响应头`,`状态码`，`响应内容`,进行 `添加`、`修改`、`删除`等功能。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `modifyResponse插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/http-process/modifyresponse-plugin/
 
 ```xml
 <dependency>
@@ -356,7 +356,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Monitor插件
 
-`Monitor`插件，是`Apache ShenYu`网关，使用 `prometheus`来完成对`请求量`，`QPS`, `JVM`等相关`metrics`进行监控的插件。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `monitor插件`将其设置为 `开启`, 并且配置 `prometheus`相关参数。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/monitor-plugin/
+`Monitor`插件，是`Apache ShenYu`网关，使用 `prometheus`来完成对`请求量`，`QPS`, `JVM`等相关`metrics`进行监控的插件。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `monitor插件`将其设置为 `开启`, 并且配置 `prometheus`相关参数。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/observability/metrics-plugin/
 
 ```xml
 <dependency>
@@ -368,7 +368,7 @@ Apache ShenYu网关就是这样通过层层筛选完成流量控制。其流程�
 
 #### Logging插件
 
-`Monitor`插件，是`Apache ShenYu`网关，容许用户日志中打印本次`请求信息`，包含 `请求路径`、`请求方法`、`请求参数` 、`响应头`、`响应体`等信息。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `logging插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/projects/shenyu/logging-plugin/
+`Monitor`插件，是`Apache ShenYu`网关，容许用户日志中打印本次`请求信息`，包含 `请求路径`、`请求方法`、`请求参数` 、`响应头`、`响应体`等信息。用户想要使用它，请在网关添加如下依赖， 然后在 `Admin控制台` --> `插件管理` --> `logging插件`将其设置为 `开启`。 更详细的介绍请看 : https://shenyu.apache.org/zh/docs/plugin-center/observability/logging-plugin/
 
 ```xml
 <dependency>

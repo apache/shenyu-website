@@ -81,5 +81,41 @@
   "sidebar.tutorialSidebar.category.Help": {
     "message": "帮助",
     "description": "The label for category 'Help' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Shenyu-Sdk Usage": {
+    "message": "ShenYu SDK 使用",
+    "description": "The label for category 'Shenyu-Sdk Usage' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Discovery": {
+    "message": "服务发现",
+    "description": "The label for category 'Discovery' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Kubernetes Controller": {
+    "message": "Kubernetes 控制器",
+    "description": "The label for category 'Kubernetes Controller' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.API Document Aggregation": {
+    "message": "API 文档聚合",
+    "description": "The label for category 'API Document Aggregation' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Http Process": {
+    "message": "HTTP 处理",
+    "description": "The label for category 'Http Process' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Proxy": {
+    "message": "代理",
+    "description": "The label for category 'Proxy' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Cache": {
+    "message": "缓存",
+    "description": "The label for category 'Cache' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Ai": {
+    "message": "AI",
+    "description": "The label for category 'Ai' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Mcp": {
+    "message": "MCP",
+    "description": "The label for category 'Mcp' in sidebar 'tutorialSidebar'"
   }
 }

@@ -7,7 +7,7 @@ tags: [plugin,dubbo,Apache ShenYu]
 date: 2022-05-26
 ---
 
-> [Apache ShenYu](https://shenyu.apache.org/zh/docs/index) 是一个异步的，高性能的，跨语言的，响应式的 `API` 网关。
+> [Apache ShenYu](https://shenyu.apache.org/zh/docs/) 是一个异步的，高性能的，跨语言的，响应式的 `API` 网关。
 
 <!-- truncate -->
 

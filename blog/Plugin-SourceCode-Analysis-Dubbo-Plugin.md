@@ -8,7 +8,7 @@ date: 2022-05-26
 ---
 
 
-> [Apache ShenYu](https://shenyu.apache.org/zh/docs/index) is an asynchronous, high-performance, cross-language, responsive `API` gateway.
+> [Apache ShenYu](https://shenyu.apache.org/docs/) is an asynchronous, high-performance, cross-language, responsive `API` gateway.
 
 <!-- truncate -->
 

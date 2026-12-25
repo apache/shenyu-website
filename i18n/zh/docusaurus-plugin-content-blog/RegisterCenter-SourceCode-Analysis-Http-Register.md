@@ -7,7 +7,7 @@ tags: [http,register center,Apache ShenYu]
 date: 2021-12-02
 ---
 
-> [Apache ShenYu](https://shenyu.apache.org/zh/docs/index) 是一个异步的，高性能的，跨语言的，响应式的 `API` 网关。
+> [Apache ShenYu](https://shenyu.apache.org/zh/docs/) 是一个异步的，高性能的，跨语言的，响应式的 `API` 网关。
 
 <!-- truncate -->
 

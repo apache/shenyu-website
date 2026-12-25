@@ -7,7 +7,7 @@ tags: [http,register center,Apache ShenYu]
 date: 2021-12-02
 ---
 
-> [Apache ShenYu](https://shenyu.apache.org/docs/index) is an asynchronous, high-performance, cross-language, responsive API gateway.
+> [Apache ShenYu](https://shenyu.apache.org/docs/) is an asynchronous, high-performance, cross-language, responsive API gateway.
 
 <!-- truncate -->
 

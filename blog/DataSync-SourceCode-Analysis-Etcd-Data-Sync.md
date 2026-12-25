@@ -7,7 +7,7 @@ tags: [etcd,data sync,Apache ShenYu]
 date: 2021-09-21
 ---
 
-> [Apache ShenYu](https://shenyu.apache.org/zh/docs/index) is an asynchronous, high-performance, cross-language, responsive API gateway.
+> [Apache ShenYu](https://shenyu.apache.org/docs/) is an asynchronous, high-performance, cross-language, responsive API gateway.
 
 <!-- truncate -->
 

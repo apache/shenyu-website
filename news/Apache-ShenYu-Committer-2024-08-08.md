@@ -68,7 +68,7 @@ At the same time, participate more in community activities and communicate more 
 
 If you also want to join the Apache ShenYu community, you can refer to the following methods:
 
-1. Check the contributor guide provided on the Apache ShenYu official website: https://shenyu.apache.org/zh/community/contributor-guide
+1. Check the contributor guide provided on the Apache ShenYu official website: https://shenyu.apache.org/community/contributor-guide
 
 2. Follow ShenYu's GitHub Issues and participate in feature development and bug fixing: https://github.com/apache/shenyu/issues
 

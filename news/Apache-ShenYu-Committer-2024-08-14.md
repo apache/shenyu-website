@@ -72,7 +72,7 @@ For developers looking to join open source projects, my advice is: start with sm
 
 If you want to contribute to Apache ShenYu, you can start with the following:
 
-- Read the [Contributor Guide](https://shenyu.apache.org/zh/community/contributor-guide)
+- Read the [Contributor Guide](https://shenyu.apache.org/community/contributor-guide)
 - Participate in [GitHub Issues](https://github.com/apache/shenyu/issues) discussions to find suitable contribution opportunities
 
 ### Conclusion

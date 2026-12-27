@@ -177,7 +177,7 @@ public abstract class AbstractLoadBalancer implements LoadBalancer {
 ```
 
 When the `timestamp` of server node  is not null, and the interval between current time and `timestamp` is within the traffic warm-up time, the formula for weight calculation is.
-$$ {1-1}
+$$ \{1-1\}
 ww = min(1,uptime/(warmup/weight))
 $$
 It can be seen from the formula that the final weight(`ww`) is proportional to the original-`weight` value. The closer the time interval is to the `warmup` time, the greater the final `ww`. That is, the longer the waiting time of the request, the higher the final `weight`. When there is no `timestamp` or other conditions, the `ww` is equal to the `weight` value of `Upstream` object.

@@ -333,7 +333,7 @@ slug: Apache-ShenYu-release-version-2.7.0
 
 > 具体pr请查看：https://github.com/apache/shenyu/pull/5502
 
-10.重构 shenyu-sync-data-http：将日志 %s 替换为 {}
+10.重构 shenyu-sync-data-http：将日志 %s 替换为 `{}`
 
 > 具体pr请查看：https://github.com/apache/shenyu/pull/5465
 

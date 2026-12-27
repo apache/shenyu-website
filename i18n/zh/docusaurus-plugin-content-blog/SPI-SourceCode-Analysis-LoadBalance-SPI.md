@@ -176,7 +176,7 @@ public abstract class AbstractLoadBalancer implements LoadBalancer {
 ```
 
 权重的处理方法`getWeight()`的逻辑是：当有时间戳，并且当前时间与时间戳间隔在流量预热warmup时间内，权重计算的公式为：
-$$ {1-1}
+$$ \{1-1\}
 ww = min(1,uptime/(warmup/weight))
 $$
 从公式可以看出，最终的权值，与设置的weight成正比，时间间隔越接近warmup时间，权重就越大。也就是说等待的时间越长，被分派的权重越高。没有时间戳时等其他情况下，返回`Upstream`设置的`weight`值。

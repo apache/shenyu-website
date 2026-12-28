@@ -134,7 +134,7 @@
 </blockquote>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-service-registration">1. Service Registration<a href="https://shenyu.apache.org/blog/Plugin-SourceCode-Analysis-Mcp-Server-Plugin#1-service-registration" class="hash-link" aria-label="Direct link to 1. Service Registration" title="Direct link to 1. Service Registration" translate="no">​</a></h3>
 <p>In Shenyu Admin, after filling in endpoint and tool information for the McpServer plugin, this info is automatically registered into Shenyu bootstrap.<br>
-<!-- -->You can refer to the official <a href="https://shenyu.incubator.apache.org/blog/DataSync-SourceCode-Analysis-WebSocket-Data-Sync" target="_blank" rel="noopener noreferrer" class="">websocket data sync source code</a> for details.</p>
+<!-- -->You can refer to the official <a href="https://shenyu.apache.org/blog/DataSync-SourceCode-Analysis-WebSocket-Data-Sync" target="_blank" rel="noopener noreferrer" class="">websocket data sync source code</a> for details.</p>
 <p>Shenyu bootstrap receives the data synced from admin in the <code>handler()</code> method of <code>McpServerPluginDataHandler</code>.</p>
 <ul>
 <li class=""><code>handlerSelector()</code> receives URL data and creates McpServer.</li>
@@ -671,7 +671,7 @@ If the shenyu-e2e build fails, then add the <code>&lt;relativePath&gt;. /pom.xml
 </li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="use-more-plugins">Use more plugins<a href="https://shenyu.apache.org/blog/Start-SourceCode-Analysis-Start-Demo-for-Contributor#use-more-plugins" class="hash-link" aria-label="Direct link to Use more plugins" title="Direct link to Use more plugins" translate="no">​</a></h3>
-<p>We can refer to the <a href="https://shenyu.apache.org/docs/index" target="_blank" rel="noopener noreferrer" class="">official documentation</a> to the left of <code>Plugins collection</code> to use the required plugins.</p>
+<p>We can refer to the <a href="https://shenyu.apache.org/docs/" target="_blank" rel="noopener noreferrer" class="">official documentation</a> to the left of <code>Plugins collection</code> to use the required plugins.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="shenyu-front-end-startup-guide">Shenyu Front End Startup Guide<a href="https://shenyu.apache.org/blog/Start-SourceCode-Analysis-Start-Demo-for-Contributor#shenyu-front-end-startup-guide" class="hash-link" aria-label="Direct link to Shenyu Front End Startup Guide" title="Direct link to Shenyu Front End Startup Guide" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="install-nodejs">Install Node.js<a href="https://shenyu.apache.org/blog/Start-SourceCode-Analysis-Start-Demo-for-Contributor#install-nodejs" class="hash-link" aria-label="Direct link to Install Node.js" title="Direct link to Install Node.js" translate="no">​</a></h3>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="download">Download<a href="https://shenyu.apache.org/blog/Start-SourceCode-Analysis-Start-Demo-for-Contributor#download" class="hash-link" aria-label="Direct link to Download" title="Direct link to Download" translate="no">​</a></h4>
@@ -734,7 +734,7 @@ If the shenyu-e2e build fails, then add the <code>&lt;relativePath&gt;. /pom.xml
         <updated>2022-09-12T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[Apache ShenYu is an asynchronous, high-performance, cross-language, responsive API gateway.]]></summary>
         <content type="html"><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
+<p><a href="https://shenyu.apache.org/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
 </blockquote>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="background">background<a href="https://shenyu.apache.org/blog/SPI-SourceCode-Analysis-SPI#background" class="hash-link" aria-label="Direct link to background" title="Direct link to background" translate="no">​</a></h2>
 <p>Recently,when I read the source code of open source project Apache Shenyu API gateway,I find and many core components of the gateway are loaded with the SPI module. Here I will analyzes the source code of <code>SPI</code> module in <code>Shenyu</code> gateway.</p>
@@ -824,7 +824,7 @@ If the shenyu-e2e build fails, then add the <code>&lt;relativePath&gt;. /pom.xml
         <updated>2022-05-26T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[Apache ShenYu is an asynchronous, high-performance, cross-language, responsive API gateway.]]></summary>
         <content type="html"><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive <code>API</code> gateway.</p>
+<p><a href="https://shenyu.apache.org/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive <code>API</code> gateway.</p>
 </blockquote>
 <p>The <code>Apache ShenYu</code> gateway uses the <code>dubbo</code> plugin to make calls to the <code>dubbo</code> service. You can see the official documentation <a href="https://shenyu.apache.org/docs/quick-start/quick-start-dubbo" target="_blank" rel="noopener noreferrer" class="">Dubbo Quick Start</a> to learn how to use the plugin.</p>
 <blockquote>
@@ -1375,7 +1375,7 @@ If the shenyu-e2e build fails, then add the <code>&lt;relativePath&gt;. /pom.xml
         <updated>2022-02-08T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[Apache ShenYu is an asynchronous, high-performance, cross-language, responsive API gateway.]]></summary>
         <content type="html"><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
+<p><a href="https://shenyu.apache.org/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
 </blockquote>
 <p>In <code>ShenYu</code> gateway, data synchronization refers to how to synchronize the updated data to the gateway after the data is sent in the background management system. The Apache ShenYu gateway currently supports data synchronization for <code>ZooKeeper</code>, <code>WebSocket</code>, <code>http long poll</code>, <code>Nacos</code>, <code>etcd</code> and <code>Consul</code>. The main content of this article is based on <code>Nacos</code> data synchronization source code analysis.</p>
 <blockquote>
@@ -1654,7 +1654,7 @@ If the shenyu-e2e build fails, then add the <code>&lt;relativePath&gt;. /pom.xml
         <updated>2021-12-02T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[Apache ShenYu is an asynchronous, high-performance, cross-language, responsive API gateway.]]></summary>
         <content type="html"><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
+<p><a href="https://shenyu.apache.org/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
 </blockquote>
 <p>In <code>ShenYu</code> gateway, the registration center is used to register the client information to <code>shenyu-admin</code>, <code>admin</code> then synchronizes this information to the gateway through data synchronization, and the gateway completes traffic filtering through these data. The client information mainly includes <code>interface information</code> and <code>URI information</code>.</p>
 <blockquote>
@@ -2195,7 +2195,7 @@ If the shenyu-e2e build fails, then add the <code>&lt;relativePath&gt;. /pom.xml
         <updated>2021-11-02T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[Apache ShenYu is an asynchronous, high-performance, cross-language, responsive API gateway.]]></summary>
         <content type="html"><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
+<p><a href="https://shenyu.apache.org/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
 </blockquote>
 <p>In <code>ShenYu</code> gateway, data synchronization refers to how to synchronize the updated data to the gateway after the data is sent in the background management system. The Apache ShenYu gateway currently supports data synchronization for <code>ZooKeeper</code>, <code>WebSocket</code>, <code>http long poll</code>, <code>Nacos</code>, <code>etcd</code> and <code>Consul</code>. The main content of this article is based on <code>http long poll</code> data synchronization source code analysis.</p>
 <blockquote>
@@ -2607,7 +2607,7 @@ It can be seen from the formula that the final weight(<code>ww</code>) is propor
         <updated>2021-09-21T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[Apache ShenYu is an asynchronous, high-performance, cross-language, responsive API gateway.]]></summary>
         <content type="html"><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
+<p><a href="https://shenyu.apache.org/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
 </blockquote>
 <p>In <code>ShenYu</code> gateway, data synchronization refers to how to synchronize the updated data to the gateway after the data is sent in the background management system. The Apache ShenYu gateway currently supports data synchronization for <code>ZooKeeper</code>, <code>WebSocket</code>, <code>http long poll</code>, <code>Nacos</code>, <code>Etcd</code> and <code>Consul</code>. The main content of this article is based on <code>Etcd</code> data synchronization source code analysis.</p>
 <blockquote>
@@ -2797,7 +2797,7 @@ It can be seen from the formula that the final weight(<code>ww</code>) is propor
         <updated>2021-09-21T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[Apache ShenYu is an asynchronous, high-performance, cross-language, responsive API gateway.]]></summary>
         <content type="html"><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
+<p><a href="https://shenyu.apache.org/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> is an asynchronous, high-performance, cross-language, responsive API gateway.</p>
 </blockquote>
 <p>In <code>ShenYu</code> gateway, data synchronization refers to how to synchronize the updated data to the gateway after the data is sent in the background management system. The Apache ShenYu gateway currently supports data synchronization for <code>ZooKeeper</code>, <code>WebSocket</code>, <code>http long poll</code>, <code>Nacos</code>, <code>etcd</code> and <code>Consul</code>. The main content of this article is based on <code>WebSocket</code> data synchronization source code analysis.</p>
 <blockquote>

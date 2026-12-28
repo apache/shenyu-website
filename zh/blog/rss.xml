@@ -136,7 +136,7 @@
 </blockquote>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-服务注册">1. 服务注册<a href="https://shenyu.apache.org/zh/blog/Plugin-SourceCode-Analysis-Mcp-Server-Plugin#1-%E6%9C%8D%E5%8A%A1%E6%B3%A8%E5%86%8C" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
 <p>在 shenyu admin 的 McpServer 中插件填写 endpoint 和 tool 信息后，这些信息将自动注册到 shenyu bootstrap 中，
-数据同步源码可以参考官网<a href="https://shenyu.incubator.apache.org/zh/blog/DataSync-SourceCode-Analysis-WebSocket-Data-Sync" target="_blank" rel="noopener noreferrer" class="">websocket数据同步</a></p>
+数据同步源码可以参考官网<a href="https://shenyu.apache.org/zh/blog/DataSync-SourceCode-Analysis-WebSocket-Data-Sync" target="_blank" rel="noopener noreferrer" class="">websocket数据同步</a></p>
 <p>shenyu bootstrap 将在 <code>McpServerPluginDataHandler</code> 的 <code>handler()</code> 方法中接收到 admin 同步来的数据。</p>
 <p><code>handlerSelector()</code> 方法接收 url 数据创建 McpServer</p>
 <p><code>handlerRule()</code> 方法接收 tool 信息，注册 tool</p>
@@ -657,7 +657,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
 </li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="使用更多插件">使用更多插件<a href="https://shenyu.apache.org/zh/blog/Start-SourceCode-Analysis-Start-Demo-for-Contributor#%E4%BD%BF%E7%94%A8%E6%9B%B4%E5%A4%9A%E6%8F%92%E4%BB%B6" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
-<p>我们可以参考 <a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">官方文档</a>左侧<code>插件集合</code>，来使用所需要插件。</p>
+<p>我们可以参考 <a href="https://shenyu.apache.org/zh/docs/" target="_blank" rel="noopener noreferrer" class="">官方文档</a>左侧<code>插件集合</code>，来使用所需要插件。</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="shenyu-前端启动指南">Shenyu 前端启动指南<a href="https://shenyu.apache.org/zh/blog/Start-SourceCode-Analysis-Start-Demo-for-Contributor#shenyu-%E5%89%8D%E7%AB%AF%E5%90%AF%E5%8A%A8%E6%8C%87%E5%8D%97" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="安装-nodejs">安装 Node.js<a href="https://shenyu.apache.org/zh/blog/Start-SourceCode-Analysis-Start-Demo-for-Contributor#%E5%AE%89%E8%A3%85-nodejs" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="下载">下载<a href="https://shenyu.apache.org/zh/blog/Start-SourceCode-Analysis-Start-Demo-for-Contributor#%E4%B8%8B%E8%BD%BD" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h4>
@@ -810,7 +810,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
             <pubDate>Thu, 26 May 2022 00:00:00 GMT</pubDate>
             <description><![CDATA[Apache ShenYu 是一个异步的，高性能的，跨语言的，响应式的 API 网关。]]></description>
             <content:encoded><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
+<p><a href="https://shenyu.apache.org/zh/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
 </blockquote>
 <p><code>Apache ShenYu</code> 网关使用 <code>dubbo</code> 插件完成对 <code>dubbo</code>服务的调用。你可以查看官方文档 <a href="https://shenyu.apache.org/docs/quick-start/quick-start-dubbo" target="_blank" rel="noopener noreferrer" class="">Dubbo快速开始</a> 了解如何使用该插件。</p>
 <blockquote>
@@ -1095,7 +1095,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
             <pubDate>Wed, 13 Apr 2022 00:00:00 GMT</pubDate>
             <description><![CDATA[Apache ShenYu 是一个异步的，高性能的，跨语言的，响应式的 API 网关。]]></description>
             <content:encoded><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
+<p><a href="https://shenyu.apache.org/zh/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
 </blockquote>
 <p><code>ShenYu</code> 网关使用 <code>divide</code> 插件来处理 <code>http</code> 请求。你可以查看官方文档 <a href="https://shenyu.apache.org/zh/docs/quick-start/quick-start-http" target="_blank" rel="noopener noreferrer" class="">Http快速开始</a> 了解如何使用该插件。</p>
 <blockquote>
@@ -1358,7 +1358,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
             <pubDate>Tue, 08 Feb 2022 00:00:00 GMT</pubDate>
             <description><![CDATA[Apache ShenYu 是一个异步的，高性能的，跨语言的，响应式的 API 网关。]]></description>
             <content:encoded><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
+<p><a href="https://shenyu.apache.org/zh/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
 </blockquote>
 <p>在<code>ShenYu</code>网关中，数据同步是指，当在后台管理系统中，数据发送了更新后，如何将更新的数据同步到网关中。<code>Apache ShenYu</code> 网关当前支持<code>ZooKeeper</code>、<code>WebSocket</code>、<code>Http长轮询</code>、<code>Nacos</code> 、<code>Etcd</code> 和 <code>Consul</code> 进行数据同步。本文的主要内容是基于<code>Nacos</code>的数据同步源码分析。</p>
 <blockquote>
@@ -1616,7 +1616,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
             <pubDate>Thu, 02 Dec 2021 00:00:00 GMT</pubDate>
             <description><![CDATA[Apache ShenYu 是一个异步的，高性能的，跨语言的，响应式的 API 网关。]]></description>
             <content:encoded><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
+<p><a href="https://shenyu.apache.org/zh/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
 </blockquote>
 <p>在<code>ShenYu</code>网关中，注册中心是用于将客户端信息注册到<code>shenyu-admin</code>，<code>admin</code>再通过数据同步将这些信息同步到网关，网关通过这些数据完成流量筛选。客户端信息主要包括<code>接口信息</code>和<code>URI信息</code>。</p>
 <blockquote>
@@ -1807,7 +1807,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
 <p>分析到这里就将客户端的注册逻辑分析完了，将构建的元数据和URI数据发送到<code>Disruptor</code>队列，再从中消费，读取数据，通过<code>http</code>向<code>admin</code>发送数据。</p>
 <p>客户端<code>元数据</code>和<code>URI</code>注册流程的源码分析完成了，流程图如下：</p>
 <p><img decoding="async" loading="lazy" src="https://shenyu.apache.org/zh/assets/images/client-metadata-uri-register-zh-a7094099a530101dee93b172a1bc0254.png" width="1506" height="691" class="img_ev3q"></p>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="3-服务端注册流程">3. 服务端注册流程<a href="https://shenyu.apache.org/zh/blog/RegisterCenter-SourceCode-Analysis-Http-Register#3-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%B3%A8%E5%86%8C%E6%B5%81%EF%BF%BD%EF%BF%BD%E7%A8%8B" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="3-服务端注册流程">3. 服务端注册流程<a href="https://shenyu.apache.org/zh/blog/RegisterCenter-SourceCode-Analysis-Http-Register#3-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%B3%A8%E5%86%8C%E6%B5%81%E7%A8%8B" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="31-注册接口shenyuclienthttpregistrycontroller">3.1 注册接口ShenyuClientHttpRegistryController<a href="https://shenyu.apache.org/zh/blog/RegisterCenter-SourceCode-Analysis-Http-Register#31-%E6%B3%A8%E5%86%8C%E6%8E%A5%E5%8F%A3shenyuclienthttpregistrycontroller" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h4>
 <p>从前面的分析可以知道，服务端提供了注册的两个接口：</p>
 <ul>
@@ -2126,7 +2126,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
             <pubDate>Tue, 02 Nov 2021 00:00:00 GMT</pubDate>
             <description><![CDATA[Apache ShenYu 是一个异步的，高性能的，跨语言的，响应式的 API 网关。]]></description>
             <content:encoded><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
+<p><a href="https://shenyu.apache.org/zh/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
 </blockquote>
 <p>在<code>ShenYu</code>网关中，数据同步是指，当在后台管理系统中，数据发送了更新后，如何将更新的数据同步到网关中。<code>Apache ShenYu</code> 网关当前支持<code>ZooKeeper</code>、<code>WebSocket</code>、<code>Http长轮询</code>、<code>Nacos</code> 、<code>Etcd</code> 和 <code>Consul</code> 进行数据同步。本文的主要内容是基于<code>Http长轮询</code>的数据同步源码分析。</p>
 <blockquote>
@@ -2535,7 +2535,7 @@ $$
             <pubDate>Tue, 21 Sep 2021 00:00:00 GMT</pubDate>
             <description><![CDATA[Apache ShenYu 是一个异步的，高性能的，跨语言的，响应式的 API 网关。]]></description>
             <content:encoded><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
+<p><a href="https://shenyu.apache.org/zh/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
 </blockquote>
 <p>在<code>ShenYu</code>网关中，数据同步是指，当在后台管理系统中，数据发送了更新后，如何将更新的数据同步到网关中。<code>Apache ShenYu</code> 网关当前支持<code>ZooKeeper</code>、<code>WebSocket</code>、<code>Http长轮询</code>、<code>Nacos</code> 、<code>Etcd</code> 和 <code>Consul</code> 进行数据同步。本文的主要内容是基于<code>Etcd</code>的数据同步源码分析。</p>
 <blockquote>
@@ -2714,7 +2714,7 @@ $$
             <pubDate>Tue, 21 Sep 2021 00:00:00 GMT</pubDate>
             <description><![CDATA[Apache ShenYu 是一个异步的，高性能的，跨语言的，响应式的 API 网关。]]></description>
             <content:encoded><![CDATA[<blockquote>
-<p><a href="https://shenyu.apache.org/zh/docs/index" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
+<p><a href="https://shenyu.apache.org/zh/docs/" target="_blank" rel="noopener noreferrer" class="">Apache ShenYu</a> 是一个异步的，高性能的，跨语言的，响应式的 <code>API</code> 网关。</p>
 </blockquote>
 <p>在<code>ShenYu</code>网关中，数据同步是指，当在后台管理系统中，数据发送了更新后，如何将更新的数据同步到网关中。<code>Apache ShenYu</code> 网关当前支持<code>ZooKeeper</code>、<code>WebSocket</code>、<code>Http长轮询</code>、<code>Nacos</code> 、<code>Etcd</code> 和 <code>Consul</code> 进行数据同步。本文的主要内容是基于<code>ZooKeeper</code>的数据同步源码分析。</p>
 <blockquote>

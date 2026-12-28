@@ -287,7 +287,7 @@ Version history: <a href="https://github.com/apache/shenyu/compare/v2.7.0.3...v2
 <p>We welcome every contributor to join ShenYu, and welcome contributors to participate in ShenYu in the spirit of Apache Way!</p>
 <p>See the contributor guidelines:</p>
 <blockquote>
-<p><a href="https://shenyu.apache.org/zh/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/zh/community/contributor-guide</a></p>
+<p><a href="https://shenyu.apache.org/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/community/contributor-guide</a></p>
 </blockquote>]]></content:encoded>
             <category>Apache ShenYu</category>
         </item>
@@ -494,7 +494,7 @@ Version history: <a href="https://github.com/apache/shenyu/compare/v2.7.0.2...v2
 <p>We welcome every contributor to join ShenYu, and welcome contributors to participate in ShenYu in the spirit of Apache Way!</p>
 <p>See the contributor guidelines:</p>
 <blockquote>
-<p><a href="https://shenyu.apache.org/zh/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/zh/community/contributor-guide</a></p>
+<p><a href="https://shenyu.apache.org/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/community/contributor-guide</a></p>
 </blockquote>]]></content:encoded>
             <category>Apache ShenYu</category>
         </item>
@@ -586,7 +586,7 @@ Version history: <a href="https://github.com/apache/shenyu/compare/v2.7.0.2...v2
 <p>We welcome every contributor to join ShenYu, and welcome contributors to participate in ShenYu in the spirit of Apache Way!</p>
 <p>See the contributor guidelines:</p>
 <blockquote>
-<p><a href="https://shenyu.apache.org/zh/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/zh/community/contributor-guide</a></p>
+<p><a href="https://shenyu.apache.org/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/community/contributor-guide</a></p>
 </blockquote>]]></content:encoded>
             <category>Apache ShenYu</category>
         </item>
@@ -696,7 +696,7 @@ Version history: <a href="https://github.com/apache/shenyu/compare/v2.7.0.2...v2
 <p>We welcome every contributor to join ShenYu, and welcome contributors to participate in ShenYu in the spirit of Apache Way!</p>
 <p>See the contributor guidelines:</p>
 <blockquote>
-<p><a href="https://shenyu.apache.org/zh/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/zh/community/contributor-guide</a></p>
+<p><a href="https://shenyu.apache.org/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/community/contributor-guide</a></p>
 </blockquote>]]></content:encoded>
             <category>Apache ShenYu</category>
         </item>
@@ -1001,7 +1001,7 @@ Version history: <a href="https://github.com/apache/shenyu/compare/v2.7.0.2...v2
 <blockquote>
 <p>specific pr please see: <a href="https://github.com/apache/shenyu/pull/5502" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/pull/5502</a></p>
 </blockquote>
-<p>10.Refactor shenyu-sync-data-http : replace log %s -&gt; <!-- -->.</p>
+<p>10.Refactor shenyu-sync-data-http : replace log %s -&gt; <code>{}</code>.</p>
 <blockquote>
 <p>specific pr please see: <a href="https://github.com/apache/shenyu/pull/5465" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/pull/5465</a></p>
 </blockquote>
@@ -1214,7 +1214,7 @@ xcsnx,xiangqianZ,xiaoyu,yunlongn,ywwana,zhengke zhou,zhengpeng,ywj1352</p>
 <p>We welcome every contributor to join ShenYu, and welcome contributors to participate in ShenYu in the spirit of Apache Way!</p>
 <p>See the contributor guidelines:</p>
 <blockquote>
-<p><a href="https://shenyu.apache.org/zh/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/zh/community/contributor-guide</a></p>
+<p><a href="https://shenyu.apache.org/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/community/contributor-guide</a></p>
 </blockquote>]]></content:encoded>
             <category>Apache ShenYu</category>
         </item>
@@ -1279,7 +1279,7 @@ xcsnx,xiangqianZ,xiaoyu,yunlongn,ywwana,zhengke zhou,zhengpeng,ywj1352</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="contributing-to-shenyu-together">Contributing to ShenYu Together<a href="https://shenyu.apache.org/news/Apache-ShenYu-Committer-2024-08-14#contributing-to-shenyu-together" class="hash-link" aria-label="Direct link to Contributing to ShenYu Together" title="Direct link to Contributing to ShenYu Together" translate="no">​</a></h3>
 <p>If you want to contribute to Apache ShenYu, you can start with the following:</p>
 <ul>
-<li class="">Read the <a href="https://shenyu.apache.org/zh/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">Contributor Guide</a></li>
+<li class="">Read the <a href="https://shenyu.apache.org/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">Contributor Guide</a></li>
 <li class="">Participate in <a href="https://github.com/apache/shenyu/issues" target="_blank" rel="noopener noreferrer" class="">GitHub Issues</a> discussions to find suitable contribution opportunities</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="conclusion">Conclusion<a href="https://shenyu.apache.org/news/Apache-ShenYu-Committer-2024-08-14#conclusion" class="hash-link" aria-label="Direct link to Conclusion" title="Direct link to Conclusion" translate="no">​</a></h3>
@@ -1329,7 +1329,7 @@ xcsnx,xiangqianZ,xiaoyu,yunlongn,ywwana,zhengke zhou,zhengpeng,ywj1352</p>
 <p>If you also want to join the Apache ShenYu community, you can refer to the following methods:</p>
 <ol>
 <li class="">
-<p>Check the contributor guide provided on the Apache ShenYu official website: <a href="https://shenyu.apache.org/zh/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/zh/community/contributor-guide</a></p>
+<p>Check the contributor guide provided on the Apache ShenYu official website: <a href="https://shenyu.apache.org/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/community/contributor-guide</a></p>
 </li>
 <li class="">
 <p>Follow ShenYu's GitHub Issues and participate in feature development and bug fixing: <a href="https://github.com/apache/shenyu/issues" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/issues</a></p>
@@ -1468,8 +1468,8 @@ xcsnx,xiangqianZ,xiaoyu,yunlongn,ywwana,zhengke zhou,zhengpeng,ywj1352</p>
 <p>specific pr please see: <a href="https://github.com/apache/shenyu/pull/4607" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/pull/4607</a></p>
 <p><a href="https://github.com/apache/shenyu/pull/4766" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/pull/4766</a></p>
 </blockquote>
-<p><img decoding="async" loading="lazy" src="https://shenyu.apache.org/zh/assets/images/card_list_zh-5a32a8ec1b2a8eed4c649bb3e4f1c7f3.png" alt="" class="img_ev3q"></p>
-<p><img decoding="async" loading="lazy" src="https://shenyu.apache.org/zh/assets/images/discovery-design-3081f14fec1ef9322d39bd1b998f42a3.png" alt="" class="img_ev3q"></p>
+<p><img decoding="async" loading="lazy" src="https://shenyu.apache.org/assets/images/card_list_zh-5a32a8ec1b2a8eed4c649bb3e4f1c7f3.png" width="1798" height="856" class="img_ev3q"></p>
+<p><img decoding="async" loading="lazy" src="https://shenyu.apache.org/assets/images/discovery-design-3081f14fec1ef9322d39bd1b998f42a3.png" width="1005" height="638" class="img_ev3q"></p>
 <ol start="5">
 <li class="">Support springmvn(boot) to collect api-meta data from shenyu client</li>
 </ol>
@@ -2459,7 +2459,7 @@ xcsnx,xiangqianZ,xiaoyu,yunlongn,ywwana,zhengke zhou,zhengpeng,ywj1352</p>
 <p>We welcome every contributor to join ShenYu, and welcome contributors to participate in ShenYu in the spirit of Apache Way!</p>
 <p>See the contributor guidelines:</p>
 <blockquote>
-<p><a href="https://shenyu.apache.org/zh/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/zh/community/contributor-guide</a></p>
+<p><a href="https://shenyu.apache.org/community/contributor-guide" target="_blank" rel="noopener noreferrer" class="">https://shenyu.apache.org/community/contributor-guide</a></p>
 </blockquote>]]></content:encoded>
             <category>Apache ShenYu</category>
         </item>

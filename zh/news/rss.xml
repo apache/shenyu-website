@@ -1000,7 +1000,7 @@ GitHub: <a href="https://github.com/apache/shenyu" target="_blank" rel="noopener
 <blockquote>
 <p>具体pr请查看：<a href="https://github.com/apache/shenyu/pull/5502" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/pull/5502</a></p>
 </blockquote>
-<p>10.重构 shenyu-sync-data-http：将日志 %s 替换为 </p>
+<p>10.重构 shenyu-sync-data-http：将日志 %s 替换为 <code>{}</code></p>
 <blockquote>
 <p>具体pr请查看：<a href="https://github.com/apache/shenyu/pull/5465" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/pull/5465</a></p>
 </blockquote>
@@ -1453,8 +1453,8 @@ GitHub: <a href="https://github.com/apache/shenyu" target="_blank" rel="noopener
 <p>具体pr请查看：<a href="https://github.com/apache/shenyu/pull/4607" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/pull/4607</a></p>
 <p><a href="https://github.com/apache/shenyu/pull/4766" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/pull/4766</a></p>
 </blockquote>
-<p><img decoding="async" loading="lazy" src="https://shenyu.apache.org/zh/assets/images/card_list_zh-5a32a8ec1b2a8eed4c649bb3e4f1c7f3.png" alt="" class="img_ev3q"></p>
-<p><img decoding="async" loading="lazy" src="https://shenyu.apache.org/zh/assets/images/discovery-design-3081f14fec1ef9322d39bd1b998f42a3.png" alt="" class="img_ev3q"></p>
+<p><img decoding="async" loading="lazy" src="https://shenyu.apache.org/zh/assets/images/card_list_zh-5a32a8ec1b2a8eed4c649bb3e4f1c7f3.png" width="1798" height="856" class="img_ev3q"></p>
+<p><img decoding="async" loading="lazy" src="https://shenyu.apache.org/zh/assets/images/discovery-design-3081f14fec1ef9322d39bd1b998f42a3.png" width="1005" height="638" class="img_ev3q"></p>
 <p>5.支持springmvn(boot)在shenyu client中收集api-meta data</p>
 <blockquote>
 <p>具体pr请查看：<a href="https://github.com/apache/shenyu/pull/4600" target="_blank" rel="noopener noreferrer" class="">https://github.com/apache/shenyu/pull/4600</a></p>

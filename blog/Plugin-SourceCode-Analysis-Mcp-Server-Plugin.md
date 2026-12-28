@@ -31,7 +31,7 @@ I want to start by introducing three key official Mcp Java classes:
 ### 1. Service Registration
 
 In Shenyu Admin, after filling in endpoint and tool information for the McpServer plugin, this info is automatically registered into Shenyu bootstrap.  
-You can refer to the official [websocket data sync source code](https://shenyu.incubator.apache.org/blog/DataSync-SourceCode-Analysis-WebSocket-Data-Sync) for details.
+You can refer to the official [websocket data sync source code](https://shenyu.apache.org/blog/DataSync-SourceCode-Analysis-WebSocket-Data-Sync) for details.
 
 Shenyu bootstrap receives the data synced from admin in the `handler()` method of `McpServerPluginDataHandler`.
 

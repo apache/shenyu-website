@@ -37,7 +37,7 @@ date: 2025-10-18
 ### 1. 服务注册
 
 在 shenyu admin 的 McpServer 中插件填写 endpoint 和 tool 信息后，这些信息将自动注册到 shenyu bootstrap 中，
-数据同步源码可以参考官网[websocket数据同步](https://shenyu.incubator.apache.org/zh/blog/DataSync-SourceCode-Analysis-WebSocket-Data-Sync)
+数据同步源码可以参考官网[websocket数据同步](https://shenyu.apache.org/zh/blog/DataSync-SourceCode-Analysis-WebSocket-Data-Sync)
 
 shenyu bootstrap 将在 `McpServerPluginDataHandler` 的 `handler()` 方法中接收到 admin 同步来的数据。
 

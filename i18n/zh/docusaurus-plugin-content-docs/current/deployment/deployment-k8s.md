@@ -883,3 +883,7 @@ spec:
 **访问地址**：http://\{K8S_CLUSTER_IP}:31095/
 
 **账号密码**：admin/123456
+
+## 自动扩缩容与优雅下线（`2.7.3-SNAPSHOT`）
+
+如需在 Kubernetes 上配置网关自动扩缩容（HPA v2、KEDA 或 Admin 托管模式）与优雅下线（合入于 `apache/shenyu` `master` 的 `#8071` / `#8718`，不包含在 `2.7.2` 中），请参阅 [K8s 自动扩缩容与优雅下线](./deployment-k8s-autoscaling.md)。

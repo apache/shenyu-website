@@ -881,3 +881,7 @@ spec:
 **Access Address**:http://\{K8S_CLUSTER_IP}:31095/
 
 **Account/password**:admin/123456
+
+## Autoscaling and Graceful Draining (`2.7.3-SNAPSHOT`)
+
+For gateway autoscaling (HPA v2, KEDA, or Admin-managed mode) and graceful draining on Kubernetes (introduced on `apache/shenyu` `master` via `#8071` / `#8718`, not included in `2.7.2`), see [K8s Autoscaling & Graceful Draining](./deployment-k8s-autoscaling.md).

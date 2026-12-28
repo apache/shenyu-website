@@ -264,7 +264,7 @@ Load balancing, registration, and discovery share ShenYu's extension loader, whi
 
 - [A guide to Java SPI, JavaGuide](https://javaguide.cn/java/basis/spi.html)
 - [ServiceLoader, Java SE 17 API](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ServiceLoader.html)
-- [Apache ShenYu SPI extension design](https://shenyu.apache.org/zh/docs/design/spi-design)
+- [Apache ShenYu SPI extension design](https://shenyu.apache.org/docs/design/spi-design)
 - [Apache Dubbo SPI extension design](https://dubbo.apache.org/en/overview/mannual/java-sdk/reference-manual/architecture/dubbo-spi/)
-- [ShenYu SPI design and implementation walkthrough](https://shenyu.apache.org/zh/blog/SPI-SourceCode-Analysis-SPI)
+- [ShenYu SPI design and implementation walkthrough](https://shenyu.apache.org/blog/SPI-SourceCode-Analysis-SPI)
 - [shenyu-spi module dependencies](https://github.com/apache/shenyu/blob/0b69b8df886be458e55a9e1794dc8c1cdae85921/shenyu-spi/pom.xml)

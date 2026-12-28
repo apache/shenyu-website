@@ -8,14 +8,14 @@ date: 2022-05-26
 ---
 
 
-> [Apache ShenYu](https://shenyu.apache.org/zh/docs/index) is an asynchronous, high-performance, cross-language, responsive `API` gateway.
+> [Apache ShenYu](https://shenyu.apache.org/docs/) is an asynchronous, high-performance, cross-language, responsive `API` gateway.
 
 <!-- truncate -->
 
 
 The `Apache ShenYu` gateway uses the `dubbo` plugin to make calls to the `dubbo` service. You can see the official documentation [Dubbo Quick Start](https://shenyu.apache.org/docs/quick-start/quick-start-dubbo) to learn how to use the plugin.
 
-> This article is based on `shenyu-2.4.3` version for source code analysis, please refer to [Dubbo Service Access](https://shenyu.apache.org/zh/docs/user-guide/proxy/dubbo-proxy/) for the introduction of the official website.
+> This article is based on `shenyu-2.4.3` version for source code analysis, please refer to [Dubbo Service Access](https://shenyu.apache.org/docs/user-guide/proxy/dubbo-proxy/) for the introduction of the official website.
 
 
 ### 1. Service Registration
@@ -316,7 +316,7 @@ private URIRegisterDTO buildURIRegisterDTO(final ServiceBean serviceBean) {
  }
 ```
 
-The specific registration logic is implemented by the registration center, please refer to [Client Access Principles](https://shenyu.apache.org/zh/docs/design/register-center-design/) .
+The specific registration logic is implemented by the registration center, please refer to [Client Access Principles](https://shenyu.apache.org/docs/design/register-center-design/) .
 
 ```java
 //To the registration center, post registration events   

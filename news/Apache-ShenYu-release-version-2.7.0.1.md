@@ -116,4 +116,4 @@ We welcome every contributor to join ShenYu, and welcome contributors to partici
 
 See the contributor guidelines:
 
-> https://shenyu.apache.org/zh/community/contributor-guide
+> https://shenyu.apache.org/community/contributor-guide

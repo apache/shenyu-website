@@ -337,7 +337,7 @@ Six months later, Apache ShenYu released version 2.7.0, which submitted a total 
 
 > specific pr please see: https://github.com/apache/shenyu/pull/5502
 
-10.Refactor shenyu-sync-data-http : replace log %s -> {}.
+10.Refactor shenyu-sync-data-http : replace log %s -> `{}`.
 
 > specific pr please see: https://github.com/apache/shenyu/pull/5465
 
@@ -558,4 +558,4 @@ We welcome every contributor to join ShenYu, and welcome contributors to partici
 
 See the contributor guidelines:
 
-> https://shenyu.apache.org/zh/community/contributor-guide
+> https://shenyu.apache.org/community/contributor-guide

@@ -260,3 +260,13 @@ shenyu:
 |名称                      | 类型  |  默认值   | 是否必填  | 说明                        |
 |:------------------------ |:----- |:-------: |:-------:|:----------------------------|
 | white-list | List |  无  |  否  |白名单列表|
+
+##### shenyu.observability（2.7.3-SNAPSHOT） {#observability}
+
+Admin 使用以下可选 URL 模板生成[实例的外部监控链接](../../operations/diagnostics.md#admin-links)。模板为空时，对应链接的状态为 `NOT_CONFIGURED`。请勿将凭据写入 URL。
+
+| 名称 | 类型 | 默认值 | 目标页面 |
+| --- | --- | --- | --- |
+| `metrics-url-template` | String | 未配置 | 指标看板 |
+| `logs-url-template` | String | 未配置 | 日志查询 |
+| `trace-url-template` | String | 未配置 | 按实例和时间范围查询调用链 |

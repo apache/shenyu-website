@@ -8,6 +8,8 @@ description: Metrics plugin
 
 * Metrics plugin is used to monitor its own running status(JVM-related) by gateway, include request response delay, QPS, TPS, and other related metrics.
 
+In `2.7.3-SNAPSHOT`, [configure instance diagnostics](../../operations/diagnostics.md#admin-links) to open your metrics dashboard from Admin with the Gateway address and incident time range filled in.
+
 ## Technical Solutions
 
 * Flow Diagram

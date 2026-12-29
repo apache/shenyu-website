@@ -12,11 +12,22 @@ description: K8s部署
 
 先按 [Docker 部署](./deployment-docker.md#prepare-images)构建 2.7.2 镜像，并加载到每个 Kubernetes 节点；也可推送到自己的镜像仓库，并修改下方清单中的 `image`。本示例使用 `IfNotPresent` 以支持预加载的镜像，不依赖尚未发布的公共 2.7.2 标签。挂载卷需要满足发行版容器 UID/GID `10001:10001` 的读写权限。
 
-在创建 `shenyu` 命名空间之后、部署 Admin 之前，将已有私有签名密钥注入 Secret：
+创建 `shenyu` 命名空间后，分别为 Admin 的签名密钥和两端共用的 WebSocket 同步令牌创建 Secret。先按 [Docker 部署](./deployment-docker.md#runtime)导出这两个变量。
 
 ```bash
 kubectl -n shenyu create secret generic shenyu-admin-jwt --from-literal=secret-key="${SHENYU_JWT_SECRETKEY:?Set the Admin signing key first}"
+kubectl -n shenyu create secret generic shenyu-sync --from-literal=token="${SHENYU_SYNC_WEBSOCKET_TOKEN:?Set the sync token first}"
 ```
+
+### 2.7.2 的 Pod 配置
+
+Admin 和 Bootstrap 默认将日志写到标准输出，都以 `10001:10001` 运行。根文件系统只读，`/tmp` 挂载可写的 `emptyDir`。启用文件日志或文件型数据库时，需在配置的路径挂载单独的可写卷。需要在 Pod 重建后保留的数据应使用持久卷。
+
+下方示例将 ConfigMap 中的单个文件以只读方式挂载，并通过 `secretKeyRef` 注入 Admin 签名密钥。如需覆盖整个目录中的多份配置，可以把 ConfigMap 或 Secret 只读挂载到 `/opt/shenyu-admin/conf-ext` 或 `/opt/shenyu-bootstrap/conf-ext`。确保组 `10001` 可以读取文件并进入各级目录。修改 `subPath` 挂载的文件或由 Secret 注入的环境变量后，需重启 Pod。详见[配置优先级与 JVM 参数](./deployment-docker.md#runtime)。
+
+示例中的邮件主机和用户名用于初始化 Admin 的邮件发送器。启用邮件告警前，请填写实际的 SMTP 配置。
+
+Kubernetes 使用下方探针检查服务状态。Admin 的健康检查包含数据库，Bootstrap 分别启用就绪和存活探针。为处理 `SIGTERM`，Admin 至少预留 60 秒，Bootstrap 至少预留 30 秒。
 
 > 目录
 >
@@ -76,6 +87,10 @@ data:
       mvc:
         pathmatch:
           matching-strategy: ant_path_matcher
+    management:
+      health:
+        mail:
+          enabled: false
     mybatis:
       config-location: classpath:/mybatis/mybatis-config.xml
       mapper-locations: classpath:/mappers/*.xml
@@ -112,6 +127,7 @@ data:
           - /static/**
           - /index**
           - /platform/login
+          - /platform/secretInfo
           - /websocket
           - /error
           - /actuator/health
@@ -146,6 +162,9 @@ data:
         init_script: "sql-script/h2/schema.sql"
         init_enable: true
     spring:
+      mail:
+        host: localhost
+        username: shenyu@example.org
       datasource:
         url: jdbc:h2:mem:~/shenyu;DB_CLOSE_DELAY=-1;MODE=MySQL;
         username: sa
@@ -179,6 +198,10 @@ data:
       instance:
         prefer-ip-address: true
     management:
+      endpoint:
+        health:
+          probes:
+            enabled: true
       health:
         defaults:
           enabled: false
@@ -264,7 +287,7 @@ data:
           - /fallback/hystrix
           - /fallback/resilience4j
       health:
-        enabled: false
+        enabled: true
         paths:
           - /actuator/health
           - /health_check
@@ -351,7 +374,18 @@ spec:
       labels:
         app: shenyu-admin
     spec:
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 128Mi
       - name: shenyu-admin-application
         configMap:
           name: shenyu-cm
@@ -368,9 +402,35 @@ spec:
       - name: shenyu-admin
         image: apache/shenyu-admin:2.7.2
         imagePullPolicy: IfNotPresent
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        startupProbe:
+          httpGet:
+            path: /actuator/health
+            port: 9095
+          periodSeconds: 5
+          failureThreshold: 36
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 9095
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 9095
+          periodSeconds: 10
         ports:
         - containerPort: 9095
         env:
+        - name: SHENYU_SYNC_WEBSOCKET_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: shenyu-sync
+              key: token
         - name: SHENYU_JWT_SECRETKEY
           valueFrom:
             secretKeyRef:
@@ -379,11 +439,15 @@ spec:
         - name: 'TZ'
           value: 'Asia/Beijing'
         volumeMounts:
+        - name: tmp
+          mountPath: /tmp
         - name: shenyu-admin-application
           mountPath: /opt/shenyu-admin/conf/application.yml
+          readOnly: true
           subPath: shenyu-admin-application.yml
         - name: shenyu-admin-application-h2
           mountPath: /opt/shenyu-admin/conf/application-h2.yml
+          readOnly: true
           subPath: shenyu-admin-application-h2.yml
 ```
 
@@ -428,7 +492,18 @@ spec:
       labels:
         app: shenyu-bootstrap
     spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 128Mi
       - name: shenyu-bootstrap-application
         configMap:
           name: shenyu-cm
@@ -438,14 +513,44 @@ spec:
       containers:
       - name: shenyu-bootstrap
         image: apache/shenyu-bootstrap:2.7.2
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        startupProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 9195
+          periodSeconds: 5
+          failureThreshold: 24
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 9195
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 9195
+          periodSeconds: 10
         ports:
         - containerPort: 9195
         env:
+        - name: SHENYU_SYNC_WEBSOCKET_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: shenyu-sync
+              key: token
         - name: TZ
           value: Asia/Beijing
         volumeMounts:
+        - name: tmp
+          mountPath: /tmp
         - name: shenyu-bootstrap-application
           mountPath: /opt/shenyu-bootstrap/conf/application.yml
+          readOnly: true
           subPath: shenyu-bootstrap-application.yml
 ```
 
@@ -487,6 +592,10 @@ data:
       mvc:
         pathmatch:
           matching-strategy: ant_path_matcher
+    management:
+      health:
+        mail:
+          enabled: false
     mybatis:
       config-location: classpath:/mybatis/mybatis-config.xml
       mapper-locations: classpath:/mappers/*.xml
@@ -523,6 +632,7 @@ data:
           - /static/**
           - /index**
           - /platform/login
+          - /platform/secretInfo
           - /websocket
           - /error
           - /actuator/health
@@ -557,6 +667,9 @@ data:
         init_script: "sql-script/mysql/schema.sql"
         init_enable: true
     spring:
+      mail:
+        host: localhost
+        username: shenyu@example.org
       datasource:
         url: jdbc:mysql://{your_mysql_ip}:{your_mysql_port}/shenyu?useUnicode=true&characterEncoding=utf-8&useSSL=false
         username: {your_mysql_user}
@@ -590,6 +703,10 @@ data:
       instance:
         prefer-ip-address: true
     management:
+      endpoint:
+        health:
+          probes:
+            enabled: true
       health:
         defaults:
           enabled: false
@@ -675,7 +792,7 @@ data:
           - /fallback/hystrix
           - /fallback/resilience4j
       health:
-        enabled: false
+        enabled: true
         paths:
           - /actuator/health
           - /health_check
@@ -759,7 +876,18 @@ spec:
       labels:
         app: shenyu-admin
     spec:
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 128Mi
       - name: shenyu-admin-application
         configMap:
           name: shenyu-cm
@@ -777,6 +905,12 @@ spec:
       initContainers:
       - name: download-mysql-jar
         image: busybox:1.35.0
+        workingDir: /opt/shenyu-admin/ext-lib
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
         command: [ "sh","-c"]
         args: ["wget https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar;
             wget https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar.md5;
@@ -785,7 +919,7 @@ spec:
             else echo failed;
             exit 1;
             fi;
-            mv /mysql-connector-j-8.3.0.jar /opt/shenyu-admin/ext-lib/mysql-connector.jar" ]
+            mv mysql-connector-j-8.3.0.jar /opt/shenyu-admin/ext-lib/mysql-connector.jar" ]
         volumeMounts:
         - name: mysql-connector-volume
           mountPath: /opt/shenyu-admin/ext-lib
@@ -793,9 +927,35 @@ spec:
       - name: shenyu-admin
         image: apache/shenyu-admin:2.7.2
         imagePullPolicy: IfNotPresent
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        startupProbe:
+          httpGet:
+            path: /actuator/health
+            port: 9095
+          periodSeconds: 5
+          failureThreshold: 36
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 9095
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 9095
+          periodSeconds: 10
         ports:
         - containerPort: 9095
         env:
+        - name: SHENYU_SYNC_WEBSOCKET_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: shenyu-sync
+              key: token
         - name: SHENYU_JWT_SECRETKEY
           valueFrom:
             secretKeyRef:
@@ -806,14 +966,19 @@ spec:
         - name: SPRING_PROFILES_ACTIVE
           value: mysql
         volumeMounts:
+        - name: tmp
+          mountPath: /tmp
         - name: shenyu-admin-application
           mountPath: /opt/shenyu-admin/conf/application.yml
+          readOnly: true
           subPath: shenyu-admin-application.yml
         - name: shenyu-admin-application-mysql
           mountPath: /opt/shenyu-admin/conf/application-mysql.yml
+          readOnly: true
           subPath: shenyu-admin-application-mysql.yml
         - name: mysql-connector-volume
           mountPath: /opt/shenyu-admin/ext-lib
+          readOnly: true
 ```
 
 - 执行`kubectl apply -f shenyu-admin.yaml`
@@ -855,7 +1020,18 @@ spec:
       labels:
         app: shenyu-bootstrap
     spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 128Mi
       - name: shenyu-bootstrap-application
         configMap:
           name: shenyu-cm
@@ -865,14 +1041,44 @@ spec:
       containers:
       - name: shenyu-bootstrap
         image: apache/shenyu-bootstrap:2.7.2
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        startupProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 9195
+          periodSeconds: 5
+          failureThreshold: 24
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 9195
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 9195
+          periodSeconds: 10
         ports:
         - containerPort: 9195
         env:
+        - name: SHENYU_SYNC_WEBSOCKET_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: shenyu-sync
+              key: token
         - name: TZ
           value: Asia/Beijing
         volumeMounts:
+        - name: tmp
+          mountPath: /tmp
         - name: shenyu-bootstrap-application
           mountPath: /opt/shenyu-bootstrap/conf/application.yml
+          readOnly: true
           subPath: shenyu-bootstrap-application.yml
 ```
 

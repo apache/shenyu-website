@@ -13,7 +13,7 @@ date: 2022-05-26
 
 `Apache ShenYu` 网关使用 `dubbo` 插件完成对 `dubbo`服务的调用。你可以查看官方文档 [Dubbo快速开始](https://shenyu.apache.org/docs/quick-start/quick-start-dubbo) 了解如何使用该插件。
 
-> 本文基于`shenyu-2.4.3`版本进行源码分析，官网的介绍请参考 [Dubbo服务接入](https://shenyu.apache.org/zh/docs/user-guide/dubbo-proxy/) 。
+> 本文基于`shenyu-2.4.3`版本进行源码分析，官网的介绍请参考 [Dubbo服务接入](https://shenyu.apache.org/zh/docs/user-guide/proxy/dubbo-proxy/) 。
 
 
 ### 1. 服务注册

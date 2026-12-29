@@ -841,7 +841,7 @@ consul、etcd 等是以path的方式进行分层级来查找的。</p>
 </blockquote>
 <p><code>Apache ShenYu</code> 网关使用 <code>dubbo</code> 插件完成对 <code>dubbo</code>服务的调用。你可以查看官方文档 <a href="https://shenyu.apache.org/docs/quick-start/quick-start-dubbo" target="_blank" rel="noopener noreferrer" class="">Dubbo快速开始</a> 了解如何使用该插件。</p>
 <blockquote>
-<p>本文基于<code>shenyu-2.4.3</code>版本进行源码分析，官网的介绍请参考 <a href="https://shenyu.apache.org/zh/docs/user-guide/dubbo-proxy/" target="_blank" rel="noopener noreferrer" class="">Dubbo服务接入</a> 。</p>
+<p>本文基于<code>shenyu-2.4.3</code>版本进行源码分析，官网的介绍请参考 <a href="https://shenyu.apache.org/zh/docs/user-guide/proxy/dubbo-proxy/" target="_blank" rel="noopener noreferrer" class="">Dubbo服务接入</a> 。</p>
 </blockquote>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-服务注册">1. 服务注册<a href="https://shenyu.apache.org/zh/blog/Plugin-SourceCode-Analysis-Dubbo-Plugin#1-%E6%9C%8D%E5%8A%A1%E6%B3%A8%E5%86%8C" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
 <p>以官网提供的例子为例 <a href="https://github.com/apache/incubator-shenyu/tree/master/shenyu-examples/shenyu-examples-dubbo/shenyu-examples-apache-dubbo-service" target="_blank" rel="noopener noreferrer" class="">shenyu-examples-dubbo</a> 。 假如你的<code>dubbo</code>服务定义如下(<code>spring-dubbo.xml</code>)：</p>
@@ -3232,7 +3232,7 @@ $$
         <link href="https://shenyu.apache.org/zh/blog/SPI-SourceCode-Analysis-PredicateJudge-SPI"/>
         <updated>2021-09-08T00:00:00.000Z</updated>
         <summary type="html"><![CDATA[灵活的插件和规则定义，是Shenyu网关的一大特色。它以插件形式支持多种网络协议和多种流行的微服务框架，如Dubbo, gRPC和 Spring-Cloud 等。 为了实现对各种协议及插件的配置规则的解析，网关在规则策略解析方面，采用了优雅的SPI(Service Provider Interface)实现，当添加新的插件时，规则解析部分可以沿用现有实现或采用SPI机制快速实现，具有良好的可扩展性。]]></summary>
-        <content type="html"><![CDATA[<p>灵活的插件和规则定义，是<a href="http://shenyu.apache.org/" target="_blank" rel="noopener noreferrer" class="">Shenyu网关</a>的一大特色。它以插件形式支持多种网络协议和多种流行的微服务框架，如Dubbo, gRPC和 Spring-Cloud 等。 为了实现对各种协议及插件的配置规则的解析，网关在规则策略解析方面，采用了优雅的<code>SPI</code>(Service Provider Interface)实现，当添加新的插件时，规则解析部分可以沿用现有实现或采用<code>SPI</code>机制快速实现，具有良好的可扩展性。</p>
+        <content type="html"><![CDATA[<p>灵活的插件和规则定义，是<a href="https://shenyu.apache.org/" target="_blank" rel="noopener noreferrer" class="">Shenyu网关</a>的一大特色。它以插件形式支持多种网络协议和多种流行的微服务框架，如Dubbo, gRPC和 Spring-Cloud 等。 为了实现对各种协议及插件的配置规则的解析，网关在规则策略解析方面，采用了优雅的<code>SPI</code>(Service Provider Interface)实现，当添加新的插件时，规则解析部分可以沿用现有实现或采用<code>SPI</code>机制快速实现，具有良好的可扩展性。</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="spi-的顶层设计"><code>SPI</code> 的顶层设计<a href="https://shenyu.apache.org/zh/blog/SPI-SourceCode-Analysis-PredicateJudge-SPI#spi-%E7%9A%84%E9%A1%B6%E5%B1%82%E8%AE%BE%E8%AE%A1" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h2>
 <p>Shenyu的<code>SPI</code>采用接口+ 工厂模式+配置文件的方式，来实现模组的动态加载。在其<em><strong>shen-<code>SPI</code></strong></em>-模组，做了<code>SPI</code>的顶层设计。定义了@ Join ，@<code>SPI</code> 两个annotation。 其中@Join  代表此类会加入扩展机制，相当于是做申请注册。 @<code>SPI</code> 标明当前类为<code>SPI</code>功能扩展类。</p>
 <p>Fig 1 classes in the <em><strong>shenyu-spi</strong></em></p>

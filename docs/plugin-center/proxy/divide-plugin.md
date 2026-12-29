@@ -144,13 +144,120 @@ A status can only be set while the response headers are still unwritten. Once a 
 
 ## 2.5 Examples
 
-### 2.5.1 Example A/B Test
+### 2.5.1 A/B test by request header {#divide-canary}
 
-To be added, welcome contribute.
+**Development build (2.7.3-SNAPSHOT).** These examples adapt the [Canary routing guide](https://github.com/apache/shenyu/blob/59c9f004308568f180111f105460e9a140ddfa23/docs/canary-routing.md) from [#8151](https://github.com/apache/shenyu/pull/8151). They cover ShenYu `59c9f004`. Before enabling these settings, verify that Admin and every gateway include support for Canary, sticky sessions and draining.
 
-### 2.5.2 Example Grayscale Test
+Start two HTTP servers in an empty directory on the gateway host. These loopback addresses assume a shared network namespace. Each server returns its version at `GET /version`.
 
-To be added, welcome contribute.
+```shell
+mkdir stable canary
+printf 'stable\n' > stable/version
+printf 'canary\n' > canary/version
+python3 -m http.server 8081 --bind 127.0.0.1 --directory stable &
+stable_pid=$!
+python3 -m http.server 8082 --bind 127.0.0.1 --directory canary &
+canary_pid=$!
+```
+
+Create an enabled Divide [selector and rule](../../user-guide/admin-usage/selector-and-rule.md) matching `/version` in a test environment. Use LOCAL discovery, the default Canary decision service and a selector without a developer profile. Send requests without the `specify-domain` override. [Register and label both upstreams](../../user-guide/discovery/discovery-mode.md#divide-labels) and keep `selector.json` for the rule update.
+
+Save the following rule handle as `canary-handle.json`. The outer rule matches the path. Inside `handle`, `canary.conditions` lets requests with `X-Canary-Eligible: yes` reach Canary. The other requests go to Stable.
+
+```json
+{
+  "loadBalance": "random",
+  "timeout": 3000,
+  "retry": 0,
+  "retryStrategy": "current",
+  "canary": {
+    "enabled": true,
+    "conditions": [
+      {"paramType": "header", "paramName": "X-Canary-Eligible", "operator": "=", "paramValue": "yes"}
+    ],
+    "matchMode": 0,
+    "percentage": 100,
+    "stickyKey": {"paramType": "header", "paramName": "X-Canary-Key"},
+    "stableLabels": {"release": "stable"},
+    "canaryLabels": {"release": "canary"},
+    "fallbackPolicy": "STABLE"
+  }
+}
+```
+
+With an authenticated Admin client, save the `GET /rule/{id}` response as `rule.json`. Use `jq` to merge the example into the existing handle and encode it as a JSON string. The selector supplies the namespace.
+
+```shell
+jq -e --slurpfile selector selector.json --slurpfile handle canary-handle.json '
+  .data | select(.selectorId == $selector[0].data.id) |
+  {id, selectorId, name, matchMode, enabled, logged, sort, matchRestful,
+   namespaceId: $selector[0].data.namespaceId,
+   ruleConditions: [.ruleConditions[] | {id, ruleId, paramType, paramName, operator, paramValue}],
+   handle: ((.handle | fromjson) + $handle[0] | tojson)}
+' rule.json > rule-update.json
+```
+
+Submit `rule-update.json` to `PUT /rule/{id}`. For each change, edit `canary-handle.json`, read the latest rule, regenerate the body and check the Admin response for `code: 200` and `data: 1` (one rule updated). Wait for **every gateway** to apply the rule and discovery updates. Run both requests against each gateway. The first should return `stable` and the second `canary`.
+
+```shell
+curl -fsS http://localhost:9195/version
+curl -fsS -H 'X-Canary-Eligible: yes' http://localhost:9195/version
+```
+
+### 2.5.2 Gradual rollout and rollback
+
+Set `conditions` to `[]` to include all requests matching the rule. Check `percentage` at `0` (Stable) and `100` (Canary) in the test environment, then set it to `10`. Repeat the update and synchronization steps after each edit.
+
+```shell
+curl -fsS http://localhost:9195/version
+for id in user-1 user-1 user-2 user-3; do
+  curl -fsS -H "X-Canary-Key: $id" http://localhost:9195/version
+done
+```
+
+At 10%, the first request returns `stable`. With both pools healthy, the two `user-1` requests should return the same version. The percentage applies to identifier buckets, so a small sample can return only `stable`.
+
+| Rule setting | How Divide selects a pool |
+| --- | --- |
+| `enabled` | Defaults to `false`. A disabled `canary` object still selects labeled Stable nodes. Removing it or setting it to `null` restores legacy routing, including `gray`. |
+| `conditions`, `matchMode` | Missing or empty conditions admit all matching requests. `0` (default) requires all conditions (AND), `1` requires any (OR). A failed match selects Stable. |
+| `percentage`, `stickyKey` | `0` (default) selects Stable. At `1`–`99`, an enabled rule requires `stickyKey`. Divide hashes the rule ID and extracted value together. A missing or blank value selects Stable. At `100`, requests passing the conditions go to Canary without a key. |
+| `stableLabels`, `canaryLabels` | Both maps are required even when disabled. Use nonblank string keys and values with at least one shared key whose values differ. A node must match every label in its pool. Extra labels are allowed. |
+| `fallbackPolicy` | When Canary is selected but initially has no healthy candidates, `STABLE` (default) tries Stable once. `REJECT` returns HTTP 503. If Stable is selected directly or by fallback and its pool is empty, Divide returns HTTP 503. |
+
+Divide resolves the pool **before** circuit-breaker admission. If the breaker blocks every candidate, Divide returns HTTP 503. Neither breaker rejection nor a later backend failure triggers a switch to Stable. Retries stay in the resolved pool, including after an initial fallback. With any non-null `canary`, even when disabled, the [validator](https://github.com/apache/shenyu/blob/59c9f004308568f180111f105460e9a140ddfa23/shenyu-common/src/main/java/org/apache/shenyu/common/dto/convert/rule/canary/CanaryConfigValidator.java#L53-L74) accepts `retry > 0` only with `retryStrategy: "current"` (the default), which retries the selected node. It rejects `failover` with positive retries. The example disables retries with `retry: 0`.
+
+#### Keep a client on one upstream
+
+`canary.stickyKey` determines the pool. Optional [sticky session affinity](https://github.com/apache/shenyu/blob/59c9f004308568f180111f105460e9a140ddfa23/docs/divide-sticky-session-affinity.md) reuses a node **inside** that pool and is disabled by default. To try it, add `sticky` alongside `canary` in the handle. Replace the placeholder with a private signing key shared by the gateways.
+
+```json
+{
+  "sticky": {
+    "enabled": true,
+    "secrets": ["<replace-with-a-private-key>"],
+    "maxAgeSeconds": 3600,
+    "onUnavailable": "REBIND"
+  }
+}
+```
+
+With this configuration, `loadBalance` chooses a node for a new session. Divide issues an HMAC-signed cookie valid for one hour by default. The default name is `Shenyu-Route-` followed by the first 12 hex characters of the rule ID's SHA-256 digest. Other explicit names are used verbatim. Rules sharing one name on the same host overwrite each other's cookies (`Path=/`). A missing, invalid, expired or foreign-rule cookie starts a new allocation, even under `STRICT`.
+
+A valid binding can reuse only a healthy, ready, non-draining node in the resolved pool that the breaker admits. If the bound node is ineligible, `REBIND` (default) chooses another admitted node and updates the cookie. `STRICT` returns HTTP 503. Downstream retries never rewrite the original binding.
+
+The first entry in `secrets` signs cookies and all entries verify them. To rotate keys, synchronize `[old, new]` across all gateways, then synchronize `[new, old]`. Keep the old verification key for a full cookie lifetime after the last gateway stops signing with it, then deploy `[new]`.
+
+#### Test a drain and roll back
+
+1. With `conditions: []`, `percentage: 100` and sticky sessions enabled, run `curl -i -c route.jar http://localhost:9195/version`. Expect `canary` and a `Set-Cookie` header.
+2. [Drain the only Canary node](../../user-guide/discovery/discovery-mode.md#divide-draining) and wait for synchronization. Run `curl -i -b route.jar http://localhost:9195/version`. With `STABLE` and `REBIND`, expect `stable` and a replacement cookie. Replay the original file under `STRICT` to see HTTP 503. A fresh request without the cookie still reaches Stable. With `REJECT`, even that fresh request returns HTTP 503.
+3. Restore `STABLE` and `REBIND`, clear the drain marker and verify that Canary serves traffic again. For a rollout, start at `0` and increase the percentage in steps. Check errors and latency in both pools after each change.
+4. To roll back, verify Stable capacity. Use `REBIND` to move clients with valid Canary cookies to Stable, or expect HTTP 503 for those bindings under `STRICT`. Set `canary.enabled` to `false`, wait for all gateways and verify `stable` before draining Canary.
+
+To restore legacy routing, set `"canary": null` in `canary-handle.json`. The `jq` merge preserves omitted fields. Check the original `gray` flags first because those nodes can receive traffic again.
+
+After testing, disable the test route, wait for traffic to finish and stop the servers in the original shell with `kill "$stable_pid" "$canary_pid"`.
 
 # 3. How to disable plugin
 

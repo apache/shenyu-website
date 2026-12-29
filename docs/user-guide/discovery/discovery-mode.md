@@ -138,6 +138,46 @@ This list is an editable table. Click the `Edit` button for each row in the tabl
 
 ![local-selector-en.png](/img/shenyu/plugin/discovery/local-selector-en.png)
 
+#### Label Divide upstreams {#divide-labels}
+
+**Development build (2.7.3-SNAPSHOT).** The following LOCAL example uses the Admin and gateway behavior in ShenYu `59c9f004`. For the [Divide A/B test](../../plugin-center/proxy/divide-plugin.md#divide-canary), add two upstreams to the same selector, `127.0.0.1:8081` (Stable) and `127.0.0.1:8082` (Canary). Use `protocol: "http://"`, `status: 0` (online) and a positive weight for both. Verify that each serves `/version`.
+
+Store the version in `props.labels.release`. Keep existing `gray`, health-check, warm-up and other properties. All rules using the upstream share these properties. Labels take effect when a Divide rule selects them.
+
+With an authenticated Admin client, save the response from `GET /selector/{id}` as `selector.json`. This `jq` function takes an upstream URL and a patch for its properties. It preserves the node ID, copies the selector's namespace and encodes `props` as a JSON string.
+
+```shell
+prepare_upstream() {
+  jq -e --arg url "$1" --argjson patch "$2" '
+    .data as $s | $s.discoveryUpstreams[] | select(.url == $url) |
+    {id, discoveryHandlerId, namespaceId: $s.namespaceId, protocol, url, status, weight,
+     props: ((.props | fromjson) * $patch | tojson)}
+  ' selector.json
+}
+prepare_upstream 127.0.0.1:8081 '{"labels":{"release":"stable"}}' > stable.json
+prepare_upstream 127.0.0.1:8082 '{"labels":{"release":"canary"}}' > canary.json
+```
+
+Submit each file separately as the JSON body of `POST /discovery-upstream`. An existing `id` updates one node. Omitting `id` creates a node. `PUT /discovery-upstream/{discoveryHandlerId}` replaces the entire list. Check for `code: 200` in each response and confirm that every gateway has applied both updates before testing the rule.
+
+#### Drain and restore a Divide upstream {#divide-draining}
+
+1. Confirm that the remaining nodes can carry the traffic. Refresh `selector.json`, then run the command below and submit `drain.json` to `POST /discovery-upstream`. It sets `props.draining` to `true` while keeping the node registered and its online status intact.
+
+   ```shell
+   prepare_upstream 127.0.0.1:8082 '{"draining":true}' > drain.json
+   ```
+
+2. Wait for the discovery update on **each gateway**. Verify that new requests stop reaching port 8082. Health probes and sticky cookies cannot readmit a draining node. If this is the last Canary node, the rule's initial empty-pool policy applies to new Canary traffic.
+3. Watch active requests and streams on the node. They continue until they finish or reach their own timeouts. Then restart the service or take it offline and deregister it if retiring the node.
+4. For a restarted node, verify readiness and `/version`. Refresh `selector.json`, run the command below and submit `restore.json` through the same endpoint.
+
+   ```shell
+   prepare_upstream 127.0.0.1:8082 '{"draining":false}' > restore.json
+   ```
+
+5. After synchronization, verify that the healthy node receives matching requests again. If you removed the registration, register the node again with its labels first. To inspect one gateway's view, see [Divide upstream eligibility](https://github.com/apache/shenyu/blob/59c9f004308568f180111f105460e9a140ddfa23/docs/divide-upstream-eligibility.md).
+
 ### 3.2 ZooKeeper/Nacos/Eureka/Etcd Modes
 
 - In the ZooKeeper/Nacos/Eureka/Etcd modes, service discovery configuration is supported at both the plugin level and the selector level.

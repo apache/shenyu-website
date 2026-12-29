@@ -6,7 +6,7 @@ description: sofa插件
 
 :::note 2.7.2
 
-`sofa` 由 [plugin-store](https://github.com/apache/shenyu-plugin-store) 提供，不随默认 2.7.2 发行包分发。先安装兼容的扩展版本；示例中的 `shenyu-plugin-store.version` 应使用扩展版本，不能直接套用网关版本。外部协议示例已固定到 plugin-store 提交。
+2.7.2 的 Bootstrap 发行包未包含 plugin-store 的网关组件 `shenyu-spring-boot-starter-plugin-sofa`。服务端仍使用主仓库的 `shenyu-spring-boot-starter-client-sofa:2.7.2`。使用以下配置前，请先核对[版本和安装步骤](../../deployment/plugin-ownership-migration.md)。
 
 :::
 
@@ -51,7 +51,7 @@ description: sofa插件
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-client-sofa</artifactId>
-            <version>${project.version}</version>
+            <version>2.7.2</version>
             <exclusions>
                 <exclusion>
                     <artifactId>guava</artifactId>

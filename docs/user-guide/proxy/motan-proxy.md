@@ -5,7 +5,7 @@ description: Motan Proxy
 
 :::note 2.7.2
 
-External components (`motan`, `shenyu-spring-boot-starter-client-motan`, `shenyu-spring-boot-starter-plugin-motan`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-motan`. For automatic registration, the service needs `shenyu-spring-boot-starter-client-motan` and Admin needs `shenyu-admin-register-motan`, both from plugin-store. Check the [release matrix and installation steps](../../deployment/plugin-ownership-migration.md) before using this configuration.
 
 :::
 
@@ -19,36 +19,7 @@ For details about data synchronization configurations, see [Data Synchronization
 
 ## Add motan plugin in gateway
 
-Add the following dependencies to the gateway's `pom.xml` file:
-
-```xml
-        <!-- apache shenyu motan plugin -->
-        <dependency>
-            <groupId>org.apache.shenyu</groupId>
-            <artifactId>shenyu-spring-boot-starter-plugin-motan</artifactId>
-            <version>${shenyu-plugin-store.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-core</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-registry-zookeeper</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-transport-netty4</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-springsupport</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-```
+Once a compatible extension release is available, add `org.apache.shenyu:shenyu-spring-boot-starter-plugin-motan` to the gateway POM at that release version. Resolve protocol libraries from the starter POM.
 
 * Restart your gateway service.
 
@@ -56,15 +27,7 @@ Add the following dependencies to the gateway's `pom.xml` file:
 
 Please refer to: [shenyu-examples-motan](https://github.com/apache/shenyu-plugin-store/tree/d93d61a85bc395ab2aa21a3398227ade8f42aabb/shenyu-examples/shenyu-examples-motan)
 
-1. In the microservice built by `Motan`, add the following dependencies:
-
-```xml
-        <dependency>
-            <groupId>org.apache.shenyu</groupId>
-            <artifactId>shenyu-spring-boot-starter-client-motan</artifactId>
-            <version>${shenyu-plugin-store.version}</version>
-        </dependency>
-```
+1. For automatic registration, add `shenyu-spring-boot-starter-client-motan` to the Motan service and install `shenyu-admin-register-motan` in Admin from the same compatible extension release.
 
 2. Add the following configuration to the `application.yaml` configuration file:
 

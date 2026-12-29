@@ -5,7 +5,7 @@ description: Sofa快速开始
 
 :::note 2.7.2
 
-`shenyu-spring-boot-starter-plugin-sofa`、`sofa` 由 [plugin-store](https://github.com/apache/shenyu-plugin-store) 提供，不随默认 2.7.2 发行包分发。先安装兼容的扩展版本；示例中的 `shenyu-plugin-store.version` 应使用扩展版本，不能直接套用网关版本。外部协议示例已固定到 plugin-store 提交。
+2.7.2 的 Bootstrap 发行包未包含 plugin-store 的网关组件 `shenyu-spring-boot-starter-plugin-sofa`。服务端仍使用主仓库的 `shenyu-spring-boot-starter-client-sofa:2.7.2`。使用以下配置前，请先核对[版本和安装步骤](../deployment/plugin-ownership-migration.md)。
 
 :::
 
@@ -23,39 +23,7 @@ description: Sofa快速开始
 
 > 注意，在启动前，请确保网关已经引入相关依赖。
 
-如果客户端是`sofa`，注册中心使用`zookeeper`，请参考如下配置：
-
-```xml
-        <!-- apache shenyu sofa plugin start-->
-        <dependency>
-            <groupId>com.alipay.sofa</groupId>
-            <artifactId>sofa-rpc-all</artifactId>
-            <version>5.7.6</version>
-        </dependency>
-        <dependency>
-               <groupId>org.apache.curator</groupId>
-               <artifactId>curator-client</artifactId>
-               <version>4.0.1</version>
-           </dependency>
-           <dependency>
-               <groupId>org.apache.curator</groupId>
-               <artifactId>curator-framework</artifactId>
-               <version>4.0.1</version>
-           </dependency>
-           <dependency>
-               <groupId>org.apache.curator</groupId>
-               <artifactId>curator-recipes</artifactId>
-               <version>4.0.1</version>
-           </dependency>
-
-        <dependency>
-            <groupId>org.apache.shenyu</groupId>
-            <artifactId>shenyu-spring-boot-starter-plugin-sofa</artifactId>
-            <version>${shenyu-plugin-store.version}</version>
-        </dependency>
-        <!-- apache shenyu sofa plugin end-->
-
-```
+有兼容的扩展正式版后，在网关 POM 中引入 `org.apache.shenyu:shenyu-spring-boot-starter-plugin-sofa`，版本号使用该扩展的发布版本。按 Starter POM 补齐协议依赖。
 
 ## 运行shenyu-examples-sofa项目
 

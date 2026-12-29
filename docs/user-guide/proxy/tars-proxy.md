@@ -5,7 +5,7 @@ description: Tars Proxy
 
 :::note 2.7.2
 
-External components (`shenyu-spring-boot-starter-plugin-tars`, `tars`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-tars`. The service still uses the core client `shenyu-spring-boot-starter-client-tars:2.7.2`. Check the [release matrix and installation steps](../../deployment/plugin-ownership-migration.md) before using this configuration.
 
 :::
 
@@ -21,24 +21,7 @@ For details about data synchronization configurations, see [Data Synchronization
 ## Add tars plugin in gateway
 
 
-Add the following dependencies to the gateway's `pom.xml` file:
-
-
-```xml
-        <!-- apache shenyu tars plugin start-->
-        <dependency>
-            <groupId>org.apache.shenyu</groupId>
-            <artifactId>shenyu-spring-boot-starter-plugin-tars</artifactId>
-            <version>${shenyu-plugin-store.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.tencent.tars</groupId>
-            <artifactId>tars-client</artifactId>
-            <version>1.7.2</version>
-        </dependency>
-        <!-- apache shenyu tars plugin end-->
-```
+Once a compatible extension release is available, add `org.apache.shenyu:shenyu-spring-boot-starter-plugin-tars` to the gateway POM at that release version. Resolve protocol libraries from the starter POM.
 
 * Restart your gateway service.
 
@@ -52,7 +35,7 @@ Please refer to: [shenyu-examples-tars](https://github.com/apache/shenyu-plugin-
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-client-tars</artifactId>
-            <version>${shenyu.version}</version>
+            <version>2.7.2</version>
         </dependency>
 ```
 

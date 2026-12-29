@@ -6,7 +6,7 @@ description: Logging-RabbitMQ Plugin
 
 :::note 2.7.2
 
-External components (`shenyu-spring-boot-starter-plugin-logging-rabbitmq`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-logging-rabbitmq`. Check the [release matrix and installation steps](../../deployment/plugin-ownership-migration.md) before using this configuration.
 
 :::
 
@@ -56,17 +56,7 @@ External components (`shenyu-spring-boot-starter-plugin-logging-rabbitmq`) come 
 
 ## 2.2 Import pom
 
-* Add the `Logging-RabbitMQ` dependency to the gateway's `pom.xml` file.
-
-```xml
-<!--shenyu logging-rabbitmq plugin start-->
-<dependency>
-    <groupId>org.apache.shenyu</groupId>
-    <artifactId>shenyu-spring-boot-starter-plugin-logging-rabbitmq</artifactId>
-    <version>${shenyu-plugin-store.version}</version>
-</dependency>
-<!--shenyu logging-rabbitmq plugin end-->
-```
+Once a compatible extension release is available, add `org.apache.shenyu:shenyu-spring-boot-starter-plugin-logging-rabbitmq` to the gateway POM at that release version.
 
 ## 2.3 Enable plugin
 

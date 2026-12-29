@@ -5,7 +5,7 @@ description: Motan quick start
 
 :::note 2.7.2
 
-External components (`motan`, `shenyu-spring-boot-starter-plugin-motan`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-motan`. For automatic registration, the service needs `shenyu-spring-boot-starter-client-motan` and Admin needs `shenyu-admin-register-motan`, both from plugin-store. Check the [release matrix and installation steps](../deployment/plugin-ownership-migration.md) before using this configuration.
 
 :::
 
@@ -17,7 +17,7 @@ This document introduces how to quickly access the Apache ShenYu gateway using M
 
 Please refer to the deployment to select a way to start shenyu-admin. For example, start the Apache ShenYu gateway management system through [local deployment](../deployment/deployment-local) .
 
-After successful startup, you need to open the Sofa plugin on in the BasicConfig `->` Plugin.
+In Admin, open Basic Config → Plugin and enable `motan`.
 
 <img src="/img/shenyu/quick-start/motan/motan_open_en.png" width="60%" height="50%" />
 
@@ -26,41 +26,7 @@ If you are a startup gateway by means of source, can be directly run the ShenyuB
 > Note: Before starting, make sure the gateway has added dependencies.
 > Start up zookeeper in local.
 
-Import the gateway proxy plugin for `Motan` and add the following dependencies to the gateway's `pom.xml` file:
-
-
-```xml
-        <!-- apache shenyu motan plugin -->
-        <dependency>
-            <groupId>org.apache.shenyu</groupId>
-            <artifactId>shenyu-spring-boot-starter-plugin-motan</artifactId>
-            <version>${shenyu-plugin-store.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-core</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-registry-zookeeper</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-transport-netty4</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-springsupport</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-```
+Once a compatible extension release is available, add `org.apache.shenyu:shenyu-spring-boot-starter-plugin-motan` to the gateway POM at that release version. Resolve protocol libraries from the starter POM.
 
 
 

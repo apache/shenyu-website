@@ -6,7 +6,7 @@ description: Logging-HuaweiLts插件
 
 :::note 2.7.2
 
-`shenyu-spring-boot-starter-plugin-logging-huawei-lts` 由 [plugin-store](https://github.com/apache/shenyu-plugin-store) 提供，不随默认 2.7.2 发行包分发。先安装兼容的扩展版本；示例中的 `shenyu-plugin-store.version` 应使用扩展版本，不能直接套用网关版本。外部协议示例已固定到 plugin-store 提交。
+2.7.2 的 Bootstrap 发行包未包含 plugin-store 的网关组件 `shenyu-spring-boot-starter-plugin-logging-huawei-lts`。使用以下配置前，请先核对[版本和安装步骤](../../deployment/plugin-ownership-migration.md)。
 
 :::
 
@@ -43,17 +43,7 @@ ShenYu 2.6.0
 
 ## 2.2 导入pom
 
-- 在ShenYu-Bootstrap导入对应的pom依赖。
-
-```xml
-<!-- shenyu logging-huaweilts plugin start -->
-<dependency>
-    <groupId>org.apache.shenyu</groupId>
-    <artifactId>shenyu-spring-boot-starter-plugin-logging-huawei-lts</artifactId>
-    <version>${shenyu-plugin-store.version}</version>
-</dependency>
-<!-- shenyu logging-huaweilts plugin end -->
-```
+有兼容的扩展正式版后，在网关 POM 中引入 `org.apache.shenyu:shenyu-spring-boot-starter-plugin-logging-huawei-lts`，版本号使用该扩展的发布版本。
 
 ## 2.3 启用插件
 

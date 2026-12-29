@@ -48,43 +48,73 @@ description: Mcp Server 快速开始
 
 下载 [shenyu-examples-mcp](https://github.com/apache/shenyu/tree/v2.7.2/shenyu-examples/shenyu-examples-mcp)。
 
-运行 `org.apache.shenyu.examples.http.ShenyuTestHttpApplication` 的 `main` 方法启动项目。
-
-成功启动会有如下日志：
-
-```shell
-2025-11-07T22:39:35.596+08:00  INFO 4336 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8150 (http) with context path ''
-2025-11-07T22:39:35.673+08:00  INFO 4336 --- [           main] o.a.shenyu.ShenyuTestMcpApplication      : Started ShenyuTestMcpApplication in 2.125 seconds (process running for 2.571)
-2025-11-07T22:39:36.086+08:00  INFO 4336 --- [or_consumer_-65] o.a.s.r.client.http.utils.RegisterUtils  : login success: {"id":"1","userName":"admin","role":1,"enabled":true,"dateCreated":"2025-11-07 22:39:25","dateUpdated":"2025-11-07 22:39:25","token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyTmFtZSI6ImFkbWluIiwiZXhwIjoxNzYyNjEyNzc2fQ.kSfDHEMBR99G4pUv28Bw2ZV3CcUxZTFH91Nyb7IJZxA","expiredTime":86400000} 
-2025-11-07T22:39:36.153+08:00  INFO 4336 --- [or_consumer_-65] o.a.s.r.client.http.utils.RegisterUtils  : mcp client register success: {"metaDataRegisterDTO":{"appName":"/order","contextPath":"/order","path":"http://localhost:8150","pathDesc":"","rpcType":"mcp","serviceName":"","methodName":"findAll","ruleName":"findAllOrder","parameterTypes":"","enabled":true,"host":"192.168.219.1","port":-1,"pluginNames":[],"registerMetaData":false,"timeMillis":1762526375637,"addPrefixed":false,"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385"},"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385","mcpConfig":"{\"name\":\"findAllOrder\",\"parameters\":[],\"requestConfig\":\"{\\\"requestTemplate\\\":{\\\"url\\\":\\\"/order/findAll\\\",\\\"method\\\":\\\"Get\\\",\\\"argsPosition\\\":{},\\\"argsToJsonBody\\\":\\\"false\\\",\\\"headers\\\":[{\\\"aaa\\\":\\\"bbb\\\"}]}}\",\"description\":\"find all order\"}"} 
-2025-11-07T22:39:36.153+08:00  INFO 4336 --- [or_consumer_-66] o.a.s.r.client.http.utils.RegisterUtils  : mcp client register success: {"metaDataRegisterDTO":{"appName":"/order","contextPath":"/order","path":"http://localhost:8150","pathDesc":"","rpcType":"mcp","serviceName":"","methodName":"findByName","ruleName":"findByName","parameterTypes":"java.lang.String","enabled":true,"host":"192.168.219.1","port":-1,"pluginNames":[],"registerMetaData":false,"timeMillis":1762526375655,"addPrefixed":false,"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385"},"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385","mcpConfig":"{\"name\":\"findByName\",\"parameters\":[{\"name\":\"name\",\"in\":\"query\",\"description\":\"name\",\"required\":false}],\"requestConfig\":\"{\\\"requestTemplate\\\":{\\\"url\\\":\\\"/order/findByName\\\",\\\"method\\\":\\\"GET\\\",\\\"argsPosition\\\":{\\\"name\\\":\\\"query\\\"},\\\"argsToJsonBody\\\":\\\"false\\\",\\\"headers\\\":[]}}\",\"description\":\"findByName\"}"} 
-2025-11-07T22:39:36.153+08:00  INFO 4336 --- [or_consumer_-67] o.a.s.r.client.http.utils.RegisterUtils  : mcp client register success: {"metaDataRegisterDTO":{"appName":"/order","contextPath":"/order","path":"http://localhost:8150","pathDesc":"","rpcType":"mcp","serviceName":"","methodName":"findById","ruleName":"findOrderById","parameterTypes":"java.lang.String","enabled":true,"host":"192.168.219.1","port":-1,"pluginNames":[],"registerMetaData":false,"timeMillis":1762526375670,"addPrefixed":false,"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385"},"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385","mcpConfig":"{\"name\":\"findOrderById\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"description\":\"the id of order\",\"required\":true,\"type\":\"string\"}],\"requestConfig\":\"{\\\"requestTemplate\\\":{\\\"url\\\":\\\"/order/findById\\\",\\\"method\\\":\\\"Get\\\",\\\"argsPosition\\\":{\\\"id\\\":\\\"path\\\"},\\\"argsToJsonBody\\\":\\\"false\\\",\\\"headers\\\":[{\\\"aaa\\\":\\\"bbb\\\"}]}}\",\"description\":\"find order by id\"}"} 
-```
+运行 `org.apache.shenyu.examples.ShenyuTestMcpApplication` 的 `main` 方法启动项目。
 
 ## 测试
 
-`shenyu-examples-http` 项目启动成功后，会自动将带有 `@ShenyuMcpTool` 和 `@ShenyuSpringMvcClient` 注解的接口方法注册到 `Apache ShenYu` 网关。
+示例服务监听 8150 端口。在 Admin 中检查 `mcpServer` 选择器、`findAllOrder` 工具和指向示例服务的 Divide 路由。以下示例假设网关端口为 9195，选择器的服务路径为 `/mcp`。请按实际配置替换路径，并准备 Bash、curl 和 jq。
 
-打开 `插件列表 -> mcp -> McpServer` 和 `插件列表 -> proxy -> divide`，可以看到插件规则配置列表：
+![MCP 规则](/img/shenyu/quick-start/mcpServer/mcp-server-rule-list.png)
 
-![](/img/shenyu/quick-start/mcpServer/mcp-server-rule-list.png)
+![Divide 上游](/img/shenyu/quick-start/mcpServer/divide-discovery-upstream-config.png)
 
-![](/img/shenyu/quick-start/mcpServer/divide-rule-list.png)
+### Streamable HTTP {#streamable-http}
 
-请确保 `divide` 插件的 `discovery upstream` 中包含如下配置：
+先初始化会话。`mcpServer` 的 Streamable HTTP 处理器支持 `2025-03-26`（默认）和 `2025-11-25`。请求其他协议版本时返回 HTTP 400。初始化成功后，响应包含协商的版本和新的 `Mcp-Session-Id` 响应头。
 
-![](/img/shenyu/quick-start/mcpServer/divide-discovery-upstream-config.png)
+```bash
+gateway=http://localhost:9195
+url="$gateway/mcp/streamablehttp"
+headers=$(mktemp)
+curl -sS -D "$headers" "$url" -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"demo","version":"1.0"}}}'
+session=$(awk 'tolower($1)=="mcp-session-id:" {print $2}' "$headers" | tr -d '\r')
+rm "$headers"
+printf '\nMcp-Session-Id: %s\n' "$session"
+```
 
-下面使用自定义 Agent 模拟客户端通过 `mcp sse` 调用 `shenyu Mcp Server` 服务：
+确认会话 ID 非空后，在同一终端发送初始化完成通知、列出工具并调用 `findAllOrder`。
 
-创建一个 `mcp` 客户端，并在其中添加如下 URL。如果使用商业 Agent，请将该 URL 添加到对应配置中。
+```bash
+post_mcp() {
+  curl -sS "$url" -H 'Content-Type: application/json' -H "Mcp-Session-Id: $session" \
+    -d "$1" -w '\nHTTP %{http_code}\n'
+}
+call_tool() {
+  post_mcp "$(jq -nc --argjson id "$1" --arg name "$2" --argjson args "$3" \
+    '{jsonrpc:"2.0",id:$id,method:"tools/call",params:{name:$name,arguments:$args}}')"
+}
+post_mcp '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}'
+post_mcp '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+call_tool 3 findAllOrder '{}'
+```
 
-![](/img/shenyu/quick-start/mcpServer/create-mcp-client.png)
+通知返回 HTTP 202，响应体为空。后两条响应的 ID 分别为 `2` 和 `3`，工具结果中应包含 `hello apache shenyu , mcp findAll success`。下文的[请求编码示例](../plugin-center/mcp/mcp-server-plugin.md#request-examples)也会用到 `call_tool`。
 
-![](/img/shenyu/quick-start/mcpServer/add-url.png)
+### SSE
 
-让 Agent 发起一次工具调用。
+在第一个终端打开事件流并保持连接。
 
-![](/img/shenyu/quick-start/mcpServer/user-question-zh.png)
+```bash
+curl -NsS -H 'Accept: text/event-stream' http://localhost:9195/mcp/sse
+```
 
-![](/img/shenyu/quick-start/mcpServer/agent-result-zh.png)
+在第二个终端中，将 `endpoint` 设置为首个 `endpoint` 事件返回的路径，保留查询串。用 `data:` 后的完整内容替换示例值。路径取决于选择器的 `messageEndpoint`。
+
+```bash
+endpoint='/mcp/message?sessionId=REPLACE_ME'
+send_sse() {
+  curl -sS "http://localhost:9195$endpoint" -H 'Content-Type: application/json' -d "$1"
+}
+send_sse '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"demo","version":"1.0"}}}'
+```
+
+回到第一个终端，检查 ID 为 `1` 的响应中协商的协议版本。这里的 SSE 示例使用 `2024-11-05`。在第二个终端继续发送消息，在原事件流上查看结果。
+
+```bash
+send_sse '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}'
+send_sse '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+send_sse '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"findAllOrder","arguments":{}}}'
+```
+
+会话恢复和响应体限制见 [MCP 工具接入](../user-guide/proxy/mcp-tool-proxy.md#sessions)。

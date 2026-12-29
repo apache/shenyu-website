@@ -56,6 +56,7 @@ Apache ShenYu is generally developed collaboratively on GitHub. Currently, there
 | REPOSITORY                                                                    | DESCRIPTION                    |
 |-------------------------------------------------------------------------------|--------------------------------|
 | [apache/shenyu](https://github.com/apache/shenyu)                             | Main Repository                |
+| [apache/shenyu-client-java](https://github.com/apache/shenyu-client-java) | [Java registration client migration and contributions](/docs/developer/java-client-compatibility#contribute) |
 | [apache/shenyu-dashboard](https://github.com/apache/shenyu-dashboard)         | Front-end Code of shenyu-admin |
 | [apache/shenyu-website](https://github.com/apache/shenyu-website)             | Official Website and Documents |
 | [apache/shenyu-helm-chart](https://github.com/apache/shenyu-helm-chart)       | Helm Chart for Apache ShenYu   |

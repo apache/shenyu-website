@@ -56,6 +56,7 @@ Apache ShenYu 一般是在 GitHub 上进行协作开发。目前有以下几个�
 | 仓库                                                         | 说明                         |
 | ------------------------------------------------------------ | ---------------------------- |
 | [apache/shenyu](https://github.com/apache/shenyu) | 主仓库                       |
+| [apache/shenyu-client-java](https://github.com/apache/shenyu-client-java) | [Java 注册客户端迁移与贡献指南](/zh/docs/developer/java-client-compatibility#contribute) |
 | [apache/shenyu-dashboard](https://github.com/apache/shenyu-dashboard) | shenyu-admin前端仓库         |
 | [apache/shenyu-website](https://github.com/apache/shenyu-website) | 官网及文档                   |
 | [apache/shenyu-helm-chart](https://github.com/apache/shenyu-helm-chart) | Helm Chart for Apache ShenYu |

@@ -8,6 +8,8 @@ description: AiProxy plugin
 
 The **aiProxy** plugin acts as a forwarding proxy for LLM requests, supporting major large-model services. Users send requests through ShenYu to a route configured with aiProxy; aiProxy then uses the plugin settings—such as provider (e.g., OpenAI, Alibaba Cloud), model name, API key, etc.—to call the corresponding LLM API and return the result. Typical use cases include forwarding chat requests to OpenAI’s ChatGPT endpoint or using domestic AI services for intelligent Q&A. Similar to previous plugin usage patterns, you can think of the LLM as taking on the role of your original application service. If you have a local model compatible with the OpenAI protocol or other mainstream protocols, you can also proxy it via the shenyu-aiProxy plugin.
 
+To attach request context before model forwarding or expose a local tool on a separate route, see [Agent Gateway](../agent-gateway/quick-start).
+
 ## Plugin Configuration
 
 In ShenYu Admin, create a **Selector** to match requests and configure the upstream model. Then create a **Rule** under that Selector to match requests that should use those settings. For details, see [Selector and Rule Management](../../user-guide/admin-usage/selector-and-rule.md).

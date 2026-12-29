@@ -10,6 +10,8 @@ description: AiProxy 插件
 
 该插件可用于代理 OpenAI 协议兼容服务、阿里云等大模型服务，也可以代理本地部署且协议兼容的大模型服务。
 
+如需在转发模型请求前创建请求上下文，或通过独立路由提供本地工具，请参阅[智能体网关](../agent-gateway/quick-start)。
+
 ## 插件配置
 
 在 ShenYu Admin 中启用 `aiProxy` 插件后，先创建选择器，用它匹配请求并配置上游模型。再在这个选择器下创建规则，指定哪些请求使用该配置。通用配置可参考[选择器和规则管理](../../user-guide/admin-usage/selector-and-rule)。

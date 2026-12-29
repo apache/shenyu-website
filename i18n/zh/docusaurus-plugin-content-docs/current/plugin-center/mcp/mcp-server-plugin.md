@@ -4,6 +4,8 @@ keywords: ["mcpServer", "MCP", "工具调用"]
 description: 在 ShenYu 网关注册和管理 MCP 工具，配置客户端接入地址和上游请求参数。
 ---
 
+如果要在网关内直接运行 Java 工具，请参阅 [Agent Gateway 快速开始](../agent-gateway/quick-start.md)。
+
 ## 插件说明
 
 `mcpServer` 让 MCP 客户端通过网关发现和调用已注册的工具。网关统一管理工具描述和参数。调用工具时，还需要配合代理插件将请求转发到上游服务。

@@ -4,6 +4,8 @@ keywords: ["mcpServer"]
 description: mcp Server Plugin
 ---
 
+To run a Java tool directly in the gateway, follow the [Agent Gateway quick start](../agent-gateway/quick-start.md).
+
 ## Explanation
 
 * The `mcpServer` plugin is used to enable the `mcpServer` functionality in the ShenYu gateway. After enabling this plugin, users can register `Tools` for unified management by the gateway.

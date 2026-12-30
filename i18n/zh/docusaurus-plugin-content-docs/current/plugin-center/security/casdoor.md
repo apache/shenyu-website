@@ -4,9 +4,7 @@ keywords: ["Casdoor"]
 description: Casdoor插件
 ---
 
-2.7.2 默认发行包不包含 Casdoor 插件。启用前需安装 [plugin-store](https://github.com/apache/shenyu-plugin-store) 中兼容的外部扩展，详见[升级指南](../../deployment/upgrade-2.7.2.md)。
-
-ShenYu 有Casdoor插件去使用Casdoor
+2.7.2 的 Bootstrap 发行包未包含 plugin-store 的网关组件 `shenyu-spring-boot-starter-plugin-casdoor`。使用以下配置前，请先核对[版本和安装步骤](../../deployment/plugin-ownership-migration.md)。
 
 ## 第一步.部署Casdoor
 

@@ -6,7 +6,7 @@ description: 配置 loggingClickHouse 插件，将网关访问日志写入 Click
 
 :::note 2.7.2
 
-`shenyu-spring-boot-starter-plugin-logging-clickhouse` 由 [shenyu-plugin-store](https://github.com/apache/shenyu-plugin-store) 提供。ShenYu 2.7.2 的默认发行包不包含该扩展。请先安装兼容的扩展版本，并将 `shenyu-plugin-store.version` 设置为扩展的版本号。网关版本号不会自动用于此依赖。外部协议示例对应 plugin-store 的指定提交。
+2.7.2 的 Bootstrap 发行包未包含 plugin-store 的网关组件 `shenyu-spring-boot-starter-plugin-logging-clickhouse`。使用以下配置前，请先核对[版本和安装步骤](../../deployment/plugin-ownership-migration.md)。
 
 :::
 
@@ -23,15 +23,7 @@ description: 配置 loggingClickHouse 插件，将网关访问日志写入 Click
 
 ## 启用插件
 
-在 `shenyu-bootstrap` 模块的 `pom.xml` 中添加依赖。
-
-```xml
-<dependency>
-    <groupId>org.apache.shenyu</groupId>
-    <artifactId>shenyu-spring-boot-starter-plugin-logging-clickhouse</artifactId>
-    <version>${shenyu-plugin-store.version}</version>
-</dependency>
-```
+有兼容的扩展正式版后，在网关 POM 中引入 `org.apache.shenyu:shenyu-spring-boot-starter-plugin-logging-clickhouse`，版本号使用该扩展的发布版本。
 
 在 ShenYu Admin 的“基础配置 → 插件管理”中找到 `loggingClickHouse`，填写 ClickHouse 连接信息并启用插件。
 

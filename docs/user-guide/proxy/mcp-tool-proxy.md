@@ -125,7 +125,7 @@ This example demonstrates full McpTool configuration. You can fully customize yo
 public OrderDTO findById(@ShenyuMcpToolParam(
         parameter = @Parameter(
                 name = "id",
-                in = ParameterIn.PATH,
+                in = ParameterIn.QUERY,
                 description = "the id of order",
                 required = true,
                 schema = @Schema(
@@ -189,20 +189,30 @@ public OrderDTO findByName(@ShenyuMcpToolParam final String name) {
 
 * If you are unsure how to configure, please refer to [Selector and Rule Management](../admin-usage/selector-and-rule).
 
-## User requests
+## User requests {#sessions}
 
-After your `mcpTool` service is connected to the `Apache ShenYu` gateway, you can use the `endPoint` configured in the `Selector` as the request interface for your `McpClient`.
+Use the gateway origin and the [selector's transport URL](../../plugin-center/mcp/mcp-server-plugin.md). Follow the [handshake examples](../../quick-start/quick-start-mcpServer.md) when opening a connection or reconnecting.
 
-* Firstly, the domain name of your previous `endPoint` was your own service; now it should be replaced with the gateway’s domain name.
+* **SSE** associates the open event stream with `sessionId` in the advertised POST URL. A missing ID returns 400 and an unknown ID returns 404. Open a new stream and use its new endpoint after a disconnect.
+* **Streamable HTTP** reads `sessionId` from the query first, then `Mcp-Session-Id`. Prefer the header and keep each session on the same gateway instance. For a non-initialize request with no ID, the handler creates a temporary session and omits its ID from the result. An unknown ID also creates a transient session and the response can contain a different ID. Each transient session is removed when the request finishes or is cancelled. Run `initialize` again for a reusable session.
+* **Concurrent calls** need distinct JSON-RPC IDs within a session. For example, send IDs `11` and `12` with the same session header and match each response by `id`, regardless of arrival order. A duplicate pending ID on Streamable HTTP returns 400. Notifications omit `id`.
 
-* Secondly, the `Apache ShenYu` gateway requires a route prefix configured as the `contextPath` in your integration project.
+### Changing a route
 
-    * In the `mcpServer` plugin, this `contextPath` corresponds to your `endPoint`.
+1. Record the selector URI, `messageEndpoint` and tool rules. Let outstanding calls finish. Updating a rule changes the mapping used for subsequent calls.
+2. Changing the selector path replaces the transport and ends existing SSE sessions. **Development build only** — after [#8086](https://github.com/apache/shenyu/pull/8086), changing just `messageEndpoint` also rebuilds the transport. On 2.7.2, use a new selector path for a planned endpoint change.
+3. After synchronization, reconnect and initialize again. For example, after changing `/message` to `/inbox`, check the new SSE event for `/mcp/inbox?sessionId=...`. Test `tools/list` and one read-only tool before resuming traffic.
+4. To roll back, restore the saved selector and rules, wait for synchronization and repeat the handshake and test call with fresh session IDs.
 
-    * For example, if you configured `contextPath` as `mcp`, then your `endPoint` should be configured as: `http://localhost:9195/mcp/sse`.
+### Troubleshooting
 
-    * Here, `localhost:9195` is the IP and port of your gateway (default port is `9195`), and `/mcp` is the `contextPath` configured during integration.
+| Symptom | What to check |
+| --- | --- |
+| SSE POST fails or the client still calls an old route | Compare the selector URI and current `endpoint` event with the client's URL. Copy the new path and query string together. |
+| Tools are listed but calls fail | Check the tool's `requestTemplate.url`, the proxy plugin, matching Divide rule, HTTP client and upstream health. |
+| Empty 202 or GET returns 405 | Streamable HTTP acknowledges notifications with 202. Send requests by POST. Use the SSE URL for a persistent stream. |
+| Unexpected or missing result | Match the JSON-RPC ID and session, inspect `result.isError`, and check that requests reach the same node. |
+| Form or file encoding fails | Flatten arrays, use scalar form fields, and check base64, file keys and concrete media types against the [examples](../../plugin-center/mcp/mcp-server-plugin.md#request-examples). |
+| `MCP response exceeds the 1 MiB capture limit` | Both transports buffer up to 1,048,576 bytes per tool response. A 1,048,577-byte response fails the call, even in chunks. A 200 HTTP response can carry `result.isError: true`. Page or reduce the upstream result before capture. |
 
-* Third, the mcpServer plugin does not include request forwarding functionality. To perform remote tool invocation, please enable the corresponding proxy plugin for proxying. You can refer to [Quick Start with McpServer](../../quick-start/quick-start-mcpServer).
-
-Then you can invoke tools via the `mcpClient` through the gateway easily.
+SSE transports MCP messages. Each tool invocation returns a single captured result. For large downloads or live progress, expose a separate application endpoint.

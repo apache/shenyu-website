@@ -6,7 +6,7 @@ description: sofa 接入 Apache ShenYu 网关
 
 :::note 2.7.2
 
-`shenyu-spring-boot-starter-plugin-sofa`、`sofa` 由 [plugin-store](https://github.com/apache/shenyu-plugin-store) 提供，不随默认 2.7.2 发行包分发。先安装兼容的扩展版本；示例中的 `shenyu-plugin-store.version` 应使用扩展版本，不能直接套用网关版本。外部协议示例已固定到 plugin-store 提交。
+2.7.2 的 Bootstrap 发行包未包含 plugin-store 的网关组件 `shenyu-spring-boot-starter-plugin-sofa`。服务端仍使用主仓库的 `shenyu-spring-boot-starter-client-sofa:2.7.2`。使用以下配置前，请先核对[版本和安装步骤](../../deployment/plugin-ownership-migration.md)。
 
 :::
 
@@ -22,43 +22,7 @@ description: sofa 接入 Apache ShenYu 网关
 
 ## 在网关中引入 sofa 插件
 
-> 当前版本，默认已经引入此依赖
-
-1. 在网关的 `pom.xml` 文件中增加如下依赖：
-
- ```xml
-        <dependency>
-            <groupId>com.alipay.sofa</groupId>
-            <artifactId>sofa-rpc-all</artifactId>
-            <version>5.7.6</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>net.jcip</groupId>
-                    <artifactId>jcip-annotations</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.curator</groupId>
-            <artifactId>curator-client</artifactId>
-            <version>4.0.1</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.curator</groupId>
-            <artifactId>curator-framework</artifactId>
-            <version>4.0.1</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.curator</groupId>
-            <artifactId>curator-recipes</artifactId>
-            <version>4.0.1</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.shenyu</groupId>
-            <artifactId>shenyu-spring-boot-starter-plugin-sofa</artifactId>
-            <version>${shenyu-plugin-store.version}</version>
-        </dependency>
- ```
+1. 有兼容的扩展正式版后，在网关 POM 中引入 `org.apache.shenyu:shenyu-spring-boot-starter-plugin-sofa`，版本号使用该扩展的发布版本。按 Starter POM 补齐协议依赖。
 
 2. 重启网关服务。
 
@@ -77,7 +41,7 @@ description: sofa 接入 Apache ShenYu 网关
  				<dependency>
              <groupId>org.apache.shenyu</groupId>
              <artifactId>shenyu-spring-boot-starter-client-sofa</artifactId>
-             <version>${shenyu.version}</version>
+             <version>2.7.2</version>
          </dependency>
  ```
 

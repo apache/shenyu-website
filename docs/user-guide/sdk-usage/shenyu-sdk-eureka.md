@@ -10,7 +10,7 @@ Shenyu offers Shenyu-Sdk to make it easy for services to quickly integrate with 
 
 <img src="/img/shenyu/sdk/shenyu-sdk_process.png" width="80%" height="50%" />
 
-The registration center supported by the gateway for client access includes (nacos, eureka, etcd, zookeeper, consul), and the following is the relevant guide for using **eureka** registration center when `shenyu-bootstrap` and `application client` are used.
+In 2.7.2, the SDK client must declare `shenyu-registry-eureka` explicitly. The gateway example uses Spring Cloud for registration. See the [provider matrix](../../deployment/plugin-ownership-migration.md).
 
 ## Environment preparation
 

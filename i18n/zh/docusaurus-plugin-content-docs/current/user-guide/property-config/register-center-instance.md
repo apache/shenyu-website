@@ -3,7 +3,7 @@ title: 注册中心配置
 description: 注册中心配置
 ---
 
-本篇将介绍如何将网关实例注册到注册中心。`Apache ShenYu` 网关目前支持注册到 `zookeeper`、`etcd`。
+2.7.2 的网关按需启用实例注册。注册中心 Starter 为 Bootstrap 引入 ZooKeeper、etcd、Nacos、Eureka 和 Kubernetes。SDK 和直接使用 `shenyu-registry-core` 的应用需另行引入对应实现。参见[注册中心对照表](../../deployment/plugin-ownership-migration.md)。
 
 ### 添加Maven依赖
 
@@ -14,7 +14,7 @@ description: 注册中心配置
 <dependency>
     <groupId>org.apache.shenyu</groupId>
     <artifactId>shenyu-spring-boot-starter-registry</artifactId>
-    <version>${project.version}</version>
+    <version>2.7.2</version>
 </dependency>
 <!--shenyu registry end-->
 ```
@@ -26,7 +26,8 @@ description: 注册中心配置
 在网关的 `yml` 文件中添加如下配置：
 
 ```yaml
-registry:
+shenyu:
+  register:
     enabled: true
     registerType: zookeeper
     serverLists: localhost:2181 #配置成你的 zookeeper 地址，集群环境请使用（,）分隔
@@ -40,7 +41,8 @@ registry:
 在网关的 `yml` 文件中添加如下配置：
 
 ```yaml
-registry:
+shenyu:
+  register:
     enabled: true
     registerType: etcd
     serverLists: http://localhost:2379 #配置成你的 etcd 地址，集群环境请使用（,）分隔。
@@ -49,18 +51,25 @@ registry:
       etcdTTL: 5 #可选，默认5
 ```
 
-### 使用consul
+### 使用 Apollo
 
-在网关的 `yml` 文件中添加如下配置：
+2.7.2 中的 Apollo 已弃用。除上述 Starter 外，还需引入 `org.apache.shenyu:shenyu-registry-apollo:2.7.2` 并设置对应 Portal 的 `APOLLO_OPENAPI_TOKEN`。
 
 ```yaml
-registry:
+shenyu:
+  register:
     enabled: true
-    registerType: consul
-    serverLists: localhost:8848 #配置成你的 consul 地址，集群环境请使用（,）分隔。
+    registerType: apollo
+    serverLists: http://localhost:8080
     props:
-      consulTimeout: 3000 #可选，默认3000
-      consulTTL: 3000 #可选，默认3000
+      env: DEV
+      appId: shenyu
+      namespace: application
+      clusterName: default
+      token: ${APOLLO_OPENAPI_TOKEN}
+      portalUrl: http://localhost:8070
 ```
 
-> 配置完成后，启动网关，就会成功注册到相应注册中心。
+### 使用consul
+
+`shenyu-registry-consul` 为外置组件。使用前请检查 [Consul 网关与 SDK 依赖](../sdk-usage/shenyu-sdk-consul.md)。

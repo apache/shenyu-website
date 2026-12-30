@@ -4,7 +4,7 @@ keywords: ["motan-plugin"]
 description:  motan-plugin
 ---
 
-The default 2.7.2 distribution does not include Motan. Install a compatible external [plugin-store](https://github.com/apache/shenyu-plugin-store) extension before enabling it; see the [upgrade guide](../../deployment/upgrade-2.7.2.md).
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-motan`. For automatic registration, the service needs `shenyu-spring-boot-starter-client-motan` and Admin needs `shenyu-admin-register-motan`, both from plugin-store. Check the [release matrix and installation steps](../../deployment/plugin-ownership-migration.md) before using this configuration.
 
 
 ## Description

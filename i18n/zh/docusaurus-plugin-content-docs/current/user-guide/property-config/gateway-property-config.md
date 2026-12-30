@@ -653,3 +653,16 @@ Apache ShenYu 网关告警通知配置
 | enabled           | Boolean | false                                                   |    否     |      是否开启告警消息通知     |
 | admins            | String  | "localhost:9095"                                        |    否     | ShenYu Admin 服务地址列表 |
 
+##### shenyu.diagnostics（2.7.3-SNAPSHOT） {#diagnostics}
+
+请先限制网络访问并配置鉴权，再[启用诊断包下载](../../operations/diagnostics.md#gateway-bundle)。网关在内存中生成 ZIP 文件。
+
+| 名称 | 默认值 | 作用范围 |
+| --- | --- | --- |
+| `enabled` | `false` | 设为 `true` 后注册 `GET /actuator/diagnostics/bundle`。 |
+| `max-section-bytes` | `524288` | 单项未压缩字节数上限。超限时内容可能被截断或跳过。 |
+| `max-total-bytes` | `4194304` | 包含 `manifest.json` 在内的所有条目未压缩字节数之和的上限。若连清单都放不下，导出失败。 |
+| `section-timeout-ms` | `2000` | 等待单个采集器的毫秒数，受剩余采集时间限制。超时后该项标为 `FAILED`。 |
+| `total-timeout-ms` | `8000` | 所有采集器共享的时间预算，单位为毫秒。查询实例信息、生成清单、压缩和下载需额外时间。 |
+| `max-concurrent-jobs` | `2` | 每个网关服务的并发任务数上限，最小为 `1`。任务在 ZIP 生成后释放名额。超出上限的请求会收到所有项目均为 `SKIPPED` 的诊断包。 |
+

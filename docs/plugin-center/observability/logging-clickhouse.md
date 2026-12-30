@@ -6,7 +6,7 @@ description: Logging-ClickHouse Plugin
 
 :::note 2.7.2
 
-External components (`shenyu-spring-boot-starter-plugin-logging-clickhouse`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-logging-clickhouse`. Check the [release matrix and installation steps](../../deployment/plugin-ownership-migration.md) before using this configuration.
 
 :::
 
@@ -35,15 +35,7 @@ The `loggingClickHouse` plugin records ShenYu gateway access logs and sends them
 
 ## 2.1 Import Dependency
 
-Add the dependency to the `shenyu-bootstrap` module.
-
-```xml
-<dependency>
-    <groupId>org.apache.shenyu</groupId>
-    <artifactId>shenyu-spring-boot-starter-plugin-logging-clickhouse</artifactId>
-    <version>${shenyu-plugin-store.version}</version>
-</dependency>
-```
+Once a compatible extension release is available, add `org.apache.shenyu:shenyu-spring-boot-starter-plugin-logging-clickhouse` to the gateway POM at that release version.
 
 ## 2.2 Enable Plugin
 

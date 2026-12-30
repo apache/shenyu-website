@@ -73,7 +73,7 @@ SDK 库、SDK Starter 和 `shenyu-registry-core` 不再传递引入注册中心�
 
 ## 外部插件迁移
 
-Motan、SOFA、Tars、Hystrix、Casdoor，以及 Consul 同步和注册扩展不再由默认发行包提供。需要从 [plugin-store](https://github.com/apache/shenyu-plugin-store) 安装兼容的扩展版本，并保留原有插件配置。不要把核心网关版本当作这些扩展的发布版本。Consul、Casdoor 和 Hystrix 的具体切换说明分别见发行版中的 [Consul](https://github.com/apache/shenyu/blob/v2.7.2/docs/plugin-store-consul.md)、[Casdoor](https://github.com/apache/shenyu/blob/v2.7.2/docs/plugin-store-casdoor.md) 和 [Hystrix](https://github.com/apache/shenyu/blob/v2.7.2/docs/plugin-store-hystrix.md) 迁移文档。Hystrix 为旧版兼容插件，新部署应使用 Resilience4j。
+升级前请核对 [2.7.2 插件与注册中心对照表](./plugin-ownership-migration.md)，确认 Admin、网关和客户端各自需要的组件、发布情况及回滚步骤。依赖外置组件的部署请保留现有配置，待兼容版本发布后再迁移。
 
 ## AI 与可选功能
 

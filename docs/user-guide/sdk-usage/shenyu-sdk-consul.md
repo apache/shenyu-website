@@ -4,21 +4,13 @@ keywords: ["Using Shenyu-Sdk", "Consul"]
 description: Using Shenyu-Sdk
 ---
 
-Set `shenyu-plugin-store.version` to a compatibility-validated extension release.
-
-:::caution 2.7.2 compatibility
-
-2.7.2 does not include a built-in Consul registry provider. Before using this configuration, supply a compatible external `shenyu-registry-consul` extension and its client dependencies. SDK or registry starters alone do not enable Consul. Use a built-in provider if that extension is unavailable. See the [provider guide](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-registry/README.md).
-
-:::
-
 ## Background explanation
 
 Shenyu offers Shenyu-Sdk to make it easy for services to quickly integrate with the Shenyu gateway. By simply depending on the SDK and doing some simple configuration, client services can call the gateway's exposed APIs as if they were calling local interfaces.
 
 <img src="/img/shenyu/sdk/shenyu-sdk_process.png" width="80%" height="50%" />
 
-The registration center supported by the gateway for client access includes (nacos, eureka, etcd, zookeeper, consul), and the following is the relevant guide for using **Zookeeper** registration center when `shenyu-bootstrap` and `application client` are used.
+Consul registration requires a compatible plugin-store `shenyu-registry-consul` provider and its client libraries in **both** the gateway and the SDK application. The 2.7.2 registry starter omits Consul. No compatible store release has been verified yet. See the [provider matrix](../../deployment/plugin-ownership-migration.md).
 
 ## Environment preparation
 
@@ -30,11 +22,13 @@ Refer to `Deployment` guide, and choose a way to start `shenyu-admin` and `sheny
 
 In the gateway's `pom.xml` file, introduce the following dependencies.
 
+The POM below covers the core starter. Add `shenyu-registry-consul` separately when a compatible release is available.
+
 ```xml
 <dependency>
     <groupId>org.apache.shenyu</groupId>
     <artifactId>shenyu-spring-boot-starter-registry</artifactId>
-    <version>${project.version}</version>
+    <version>2.7.2</version>
 </dependency>
 ```
 
@@ -47,29 +41,10 @@ shenyu:
   register:
     enabled: true
     registerType: consul
-    serverLists: localhost
+    serverLists: localhost:8500
     props:
-      delay: 1
-      wait-time: 55
-      instanceId: shenyu-gateway
-      hostName: localhost
+      checkTtl: 5
       tags: test1,test2
-      preferAgentAddress: false
-      enableTagOverride: false
-
-# registerType: service registration type, fill in consul
-# serverLists: consul client agent address (sidecar deployment mode (single machine or cluster), can also be the address of consul server agent (can only connect to one consul server agent node, if it is a cluster, then there will be a single point of failure problem))
-# delay: the polling interval of each metadata monitoring, unit: second, default 1 second
-# wait-time: the waiting time of a single request for metadata monitoring (long polling mechanism), unit: second, default 55 seconds
-# instanceId: required for consul service, consul needs to find specific services through instance-id
-# name: the group name where the service is registered to consul
-# hostName: for consul registration type, fill in the address of the registered service instance, the address of the registered service instance in this registration center will not be used for client calls, so this configuration can be omitted, port, preferAgentAddress similarly
-# port: for consul registration type, fill in the port of the registered service instance
-# tags: corresponding to the tags configuration in consul configuration
-# preferAgentAddress: use the address of the agent on the consul client side as the address of the registered service instance, which will override the manual configuration of hostName
-# enableTagOverride: corresponding to the enableTagOverride configuration in consul configuration for detailed reference, please see the user guide> attribute configuration> client access configuration document
-
-# for detailed reference, please see the `user-guide> Property Config> Register Center Instance Config` configuration document.
 ```
 
 ## Client Application
@@ -79,6 +54,8 @@ shenyu:
 In the `pom.xml` file of the application client, introduce the following dependencies.
 
 - Shenyu-Sdk Core
+
+Also add the same `shenyu-registry-consul` provider to the SDK runtime.
 
 ```xml
 <dependencies>
@@ -92,12 +69,6 @@ In the `pom.xml` file of the application client, introduce the following depende
         <groupId>org.apache.shenyu</groupId>
         <artifactId>shenyu-spring-boot-starter-sdk</artifactId>
         <version>2.7.2</version>
-    </dependency>
-    <dependency>
-        <groupId>org.apache.shenyu</groupId>
-        <artifactId>shenyu-registry-consul</artifactId>
-        <version>${shenyu-plugin-store.version}</version>
-        <scope>runtime</scope>
     </dependency>
 </dependencies>
 ```
@@ -133,36 +104,10 @@ shenyu:
   sdk:
     enabled: true
     register-type: consul
-    server-lists: localhost
+    server-lists: localhost:8500
     props:
-      checkTtl: 5
-      token: ""
       waitTime: 30
       watchDelay: 5
-      tags: ""
-      port: 8500
-      retry:
-        enable: true
-        period: 100
-        maxPeriod: 1000
-        maxAttempts: 5
-      algorithm: roundRobin
-      scheme: http
-      
-# registerType: service registration type, fill in consul.
-# serverLists: consul client agent address (sidecar deployment mode (single machine or cluster), can also be the address of consul server agent (can only connect to one consul server agent node, if it is a cluster, then there will be a single point of failure problem)).
-# checkTtl: TTL, Default 5 seconds.
-# token: ""
-# waitTime: The waiting time for a single request for monitoring metadata (long polling mechanism), in seconds, with a default value of 55 seconds.
-# watchDelay: The interval duration for each polling of metadata monitoring, in seconds, with a default value of 1 second.
-# tags: tags for consul configure.
-# port: consul server port.
-# scheme: Request protocol.
-
-# retry Configuration related to failure retries
-# retry.period: Retry waiting time.
-# retry.maxPeriod: Maximum retry waiting time .
-# retry.maxAttempts: Maximum retry count.
 ```
 
 ## Writing the local interface for the SDK

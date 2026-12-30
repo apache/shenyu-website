@@ -144,13 +144,120 @@ divide 规则示例，通用规则配置请参考[选择器和规则](../../user
 
 ## 2.5 示例
 
-### 2.5.1 示例 A/B 测试
+### 2.5.1 按请求头进行 A/B 测试 {#divide-canary}
 
-待补充
+**开发版（2.7.3-SNAPSHOT）。** 以下示例改编自 [#8151](https://github.com/apache/shenyu/pull/8151) 的 [Canary 路由指南](https://github.com/apache/shenyu/blob/59c9f004308568f180111f105460e9a140ddfa23/docs/canary-routing.md)，依据 ShenYu `59c9f004` 的实现编写。启用前，确认 Admin 和所有网关均支持 Canary 路由、粘性会话和节点排空。
 
-### 2.5.2 示例 灰度测试
+在网关所在主机的空目录中启动两个 HTTP 服务。使用回环地址的前提是服务与网关共享网络命名空间。访问 `GET /version` 时，两个服务分别返回各自的版本名。
 
-待补充
+```shell
+mkdir stable canary
+printf 'stable\n' > stable/version
+printf 'canary\n' > canary/version
+python3 -m http.server 8081 --bind 127.0.0.1 --directory stable &
+stable_pid=$!
+python3 -m http.server 8082 --bind 127.0.0.1 --directory canary &
+canary_pid=$!
+```
+
+在测试环境中为 Divide 创建并启用匹配 `/version` 的[选择器和规则](../../user-guide/admin-usage/selector-and-rule.md)。使用 LOCAL 服务发现和默认的 Canary 决策服务，选择未启用开发者配置的选择器。测试请求中省略 `specify-domain` 请求头。[注册两个上游节点并添加标签](../../user-guide/discovery/discovery-mode.md#divide-labels)，保留 `selector.json` 供更新规则时使用。
+
+将以下规则处理配置保存为 `canary-handle.json`。外层规则匹配路径，`handle` 内的 `canary.conditions` 让带有 `X-Canary-Eligible: yes` 的请求进入 Canary 池，其余请求进入 Stable 池。
+
+```json
+{
+  "loadBalance": "random",
+  "timeout": 3000,
+  "retry": 0,
+  "retryStrategy": "current",
+  "canary": {
+    "enabled": true,
+    "conditions": [
+      {"paramType": "header", "paramName": "X-Canary-Eligible", "operator": "=", "paramValue": "yes"}
+    ],
+    "matchMode": 0,
+    "percentage": 100,
+    "stickyKey": {"paramType": "header", "paramName": "X-Canary-Key"},
+    "stableLabels": {"release": "stable"},
+    "canaryLabels": {"release": "canary"},
+    "fallbackPolicy": "STABLE"
+  }
+}
+```
+
+通过已认证的 Admin 客户端将 `GET /rule/{id}` 的响应保存为 `rule.json`。用 `jq` 将示例配置合并到现有的 `handle` 中，再编码为 JSON 字符串。命名空间取自选择器。
+
+```shell
+jq -e --slurpfile selector selector.json --slurpfile handle canary-handle.json '
+  .data | select(.selectorId == $selector[0].data.id) |
+  {id, selectorId, name, matchMode, enabled, logged, sort, matchRestful,
+   namespaceId: $selector[0].data.namespaceId,
+   ruleConditions: [.ruleConditions[] | {id, ruleId, paramType, paramName, operator, paramValue}],
+   handle: ((.handle | fromjson) + $handle[0] | tojson)}
+' rule.json > rule-update.json
+```
+
+将 `rule-update.json` 提交到 `PUT /rule/{id}`。每次修改 `canary-handle.json` 后，重新读取最新规则，生成请求体并检查 Admin 响应中的 `code: 200` 和 `data: 1`（已更新一条规则）。等待**所有网关**应用规则和服务发现配置。逐一向各网关发送以下两个请求，预期依次返回 `stable` 和 `canary`。
+
+```shell
+curl -fsS http://localhost:9195/version
+curl -fsS -H 'X-Canary-Eligible: yes' http://localhost:9195/version
+```
+
+### 2.5.2 灰度发布与回滚
+
+将 `conditions` 改为 `[]`，让所有命中规则的请求参与分流。在测试环境中先将 `percentage` 设为 `0`（Stable）和 `100`（Canary）分别验证，再设为 `10`。每次修改后都要重新提交并等待同步。
+
+```shell
+curl -fsS http://localhost:9195/version
+for id in user-1 user-1 user-2 user-3; do
+  curl -fsS -H "X-Canary-Key: $id" http://localhost:9195/version
+done
+```
+
+比例为 10% 时，第一个请求返回 `stable`。两个池都健康时，两次 `user-1` 请求应返回相同版本。百分比作用于用户标识的哈希桶，样本较小时可能全部返回 `stable`。
+
+| 规则配置 | Divide 选择上游池的方式 |
+| --- | --- |
+| `enabled` | 默认为 `false`。保留 `canary` 对象并禁用时，仍按标签选择 Stable 节点。删除该对象或设为 `null` 会恢复原有路由逻辑，包括 `gray` 行为。 |
+| `conditions`、`matchMode` | 省略条件或使用空数组时，所有命中规则的请求都参与分流。`0`（默认）要求全部条件满足（AND），`1` 要求至少一个条件满足（OR）。匹配失败时选择 Stable。 |
+| `percentage`、`stickyKey` | `0`（默认）选择 Stable。启用后，比例为 `1` 至 `99` 时必须配置 `stickyKey`。Divide 将规则 ID 与提取的标识一起做哈希运算。标识缺失或为空白时选择 Stable。比例为 `100` 时，满足条件的请求直接进入 Canary 池，无需标识。 |
+| `stableLabels`、`canaryLabels` | 即使禁用也必须配置两个标签集合。键和值均为非空白字符串，两个集合至少有一个同名键的值不同。节点必须匹配所属池的所有标签，可以有额外标签。 |
+| `fallbackPolicy` | 初选 Canary 时若没有健康候选节点，`STABLE`（默认）会尝试一次 Stable 池，`REJECT` 返回 HTTP 503。直接选择或回退到 Stable 时，若该池为空，Divide 返回 HTTP 503。 |
+
+Divide **先确定上游池，再进行熔断准入检查**。若熔断器拦截所有候选节点，Divide 返回 HTTP 503。熔断拒绝和后续的后端调用失败都不会触发切换到 Stable 的逻辑。重试沿用已确定的池，包括初选时回退到的 Stable 池。只要 `canary` 非 `null`，即使已禁用，[校验器](https://github.com/apache/shenyu/blob/59c9f004308568f180111f105460e9a140ddfa23/shenyu-common/src/main/java/org/apache/shenyu/common/dto/convert/rule/canary/CanaryConfigValidator.java#L53-L74)在 `retry > 0` 时也只接受 `retryStrategy: "current"`（默认），即重试已选节点。此时配置 `failover` 会被拒绝。示例使用 `retry: 0` 关闭重试。
+
+#### 将客户端绑定到同一节点
+
+`canary.stickyKey` 决定上游池。可选的[粘性会话](https://github.com/apache/shenyu/blob/59c9f004308568f180111f105460e9a140ddfa23/docs/divide-sticky-session-affinity.md)在**池内**复用节点，默认关闭。要试用此功能，在规则 `handle` 中与 `canary` 同级的位置添加 `sticky`，并将占位符替换为各网关共享的私密签名密钥。
+
+```json
+{
+  "sticky": {
+    "enabled": true,
+    "secrets": ["<replace-with-a-private-key>"],
+    "maxAgeSeconds": 3600,
+    "onUnavailable": "REBIND"
+  }
+}
+```
+
+使用上述配置时，`loadBalance` 为新会话选择节点。Divide 签发带 HMAC 签名的 Cookie，默认有效期为一小时。默认名称为 `Shenyu-Route-` 加上规则 ID 的 SHA-256 摘要的前 12 个十六进制字符。显式指定其他名称时按原样使用。同一主机下使用相同名称的规则会互相覆盖 Cookie（`Path=/`）。如果 Cookie 缺失、无效、已过期或属于其他规则，即使采用 `STRICT`，也会按新会话分配节点。
+
+有效绑定只能复用已选池中健康、就绪、未处于排空状态且通过熔断检查的节点。如果绑定的节点失去资格，`REBIND`（默认）会重新选择可用节点并更新 Cookie，`STRICT` 则返回 HTTP 503。下游重试不会改写原绑定。
+
+`secrets` 中的第一把密钥用于签名，所有密钥都可用于验签。轮换时先将 `[old, new]` 同步到所有网关，再同步 `[new, old]`。从最后一个网关停止使用旧密钥签名时算起，保留旧密钥验签，等满一个 Cookie 有效期后再发布 `[new]`。
+
+#### 验证节点排空并回滚
+
+1. 设置 `conditions: []` 和 `percentage: 100`，启用粘性会话，执行 `curl -i -c route.jar http://localhost:9195/version`。预期返回 `canary` 和 `Set-Cookie` 响应头。
+2. [排空唯一的 Canary 节点](../../user-guide/discovery/discovery-mode.md#divide-draining)并等待同步。执行 `curl -i -b route.jar http://localhost:9195/version`。使用 `STABLE` 和 `REBIND` 时，预期返回 `stable` 和新 Cookie。改用 `STRICT` 后，携带原文件中的 Cookie 重试会收到 HTTP 503，未携带 Cookie 的新请求仍会到达 Stable。改用 `REJECT` 后，即使是新请求也会收到 HTTP 503。
+3. 恢复 `STABLE` 和 `REBIND`，清除排空标记，验证 Canary 能再次接收请求。正式发布时，从 `0` 开始逐步提高比例，每次调整后观察两个池的错误率和延迟。
+4. 回滚前确认 Stable 容量充足。使用 `REBIND` 可让持有有效 Canary Cookie 的客户端转到 Stable，使用 `STRICT` 时这些绑定会触发 HTTP 503。将 `canary.enabled` 设为 `false`，等待所有网关同步，验证返回 `stable` 后再排空 Canary。
+
+如需恢复原有路由，在 `canary-handle.json` 中显式设置 `"canary": null`。`jq` 合并时会保留省略的字段。先检查原有的 `gray` 标记，因为这些节点可能再次收到流量。
+
+测试完成后，禁用测试路由，等待请求处理完毕，再在启动服务的终端中执行 `kill "$stable_pid" "$canary_pid"` 停止服务。
 
 # 3. 如何禁用插件
 

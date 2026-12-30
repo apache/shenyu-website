@@ -31,3 +31,7 @@
 
 <img src="/img/shenyu/basicConfig/instance/instance-visual.png" width="80%" height="50%" />
 
+## 排查实例问题（2.7.3-SNAPSHOT）
+
+检查最近一次心跳后，可用实例 ID 和故障时间范围[查询指标、日志和调用链](../../operations/diagnostics.md#admin-links)。如需查看运行状态和配置信息，可从已启用采集的目标网关[下载诊断包](../../operations/diagnostics.md#gateway-bundle)。
+

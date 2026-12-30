@@ -15,8 +15,17 @@ This website is built using [Docusaurus 3](https://docusaurus.io/), a modern sta
 ## Installation
 
 ```console
-yarn install
+nvm use
+corepack enable
+yarn install --frozen-lockfile
+yarn lint
+yarn build
 ```
+
+If you manage Node.js without nvm, use the major version in `.nvmrc` and skip
+`nvm use`. Corepack selects the Yarn version in `package.json`. The lint script
+uses the repository's Markdown CLI. When changing dependencies, run `yarn install`
+and include the updated `yarn.lock` in the same change.
 
 ## Local Development
 

@@ -10,7 +10,7 @@ Shenyu提供了Shenyu-Sdk方便让服务能够快速接入shenyu网关， 客户
 
 <img src="/img/shenyu/sdk/shenyu-sdk_process.png" width="80%" height="50%" />
 
-客户端接入网关时可使用注册中心做服务发现，支持的注册中心有`nacos、eureka、etcd、zookeeper、consul`, 下面为`shenyu-bootstrap`及`应用客户端`使用**eureka**为注册中心时的相关指引。
+2.7.2 的 SDK 客户端需显式引入 `shenyu-registry-eureka`。此处的网关通过 Spring Cloud 注册。参见[注册中心对照表](../../deployment/plugin-ownership-migration.md)。
 
 ## 环境准备
 

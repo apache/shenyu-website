@@ -8,6 +8,8 @@ description: Metrics插件
 
 * `Metrics插件`插件是网关用来监控自身运行状态（`JVM`相关），请求的响应迟延，`QPS`、`TPS`等相关`metrics`。
 
+在 `2.7.3-SNAPSHOT` 中，可通过[实例诊断配置](../../operations/diagnostics.md#admin-links)从 Admin 打开指标看板，自动带入网关地址和故障时间范围。
+
 ## 技术方案
 
 * 流程图

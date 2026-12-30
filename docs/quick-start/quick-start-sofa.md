@@ -5,7 +5,7 @@ description: Quick start with Sofa
 
 :::note 2.7.2
 
-External components (`shenyu-spring-boot-starter-plugin-sofa`, `sofa`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-sofa`. The service still uses the core client `shenyu-spring-boot-starter-client-sofa:2.7.2`. Check the [release matrix and installation steps](../deployment/plugin-ownership-migration.md) before using this configuration.
 
 :::
 
@@ -25,41 +25,7 @@ If you are a startup gateway by means of source, can be directly run the ShenyuB
 > Note: Before starting, make sure the gateway has added dependencies.
 
 
-If client is `sofa`, registry center is `Zookeeper`, please refer to the following configuration:
-
-
-
-```xml
-        <!-- apache shenyu sofa plugin start-->
-        <dependency>
-            <groupId>com.alipay.sofa</groupId>
-            <artifactId>sofa-rpc-all</artifactId>
-            <version>5.7.6</version>
-        </dependency>
-        <dependency>
-               <groupId>org.apache.curator</groupId>
-               <artifactId>curator-client</artifactId>
-               <version>4.0.1</version>
-           </dependency>
-           <dependency>
-               <groupId>org.apache.curator</groupId>
-               <artifactId>curator-framework</artifactId>
-               <version>4.0.1</version>
-           </dependency>
-           <dependency>
-               <groupId>org.apache.curator</groupId>
-               <artifactId>curator-recipes</artifactId>
-               <version>4.0.1</version>
-           </dependency>
-
-        <dependency>
-            <groupId>org.apache.shenyu</groupId>
-            <artifactId>shenyu-spring-boot-starter-plugin-sofa</artifactId>
-            <version>${shenyu-plugin-store.version}</version>
-        </dependency>
-        <!-- apache shenyu sofa plugin end-->
-
-```
+Once a compatible extension release is available, add `org.apache.shenyu:shenyu-spring-boot-starter-plugin-sofa` to the gateway POM at that release version. Resolve protocol libraries from the starter POM.
 
 ## Run the shenyu-examples-sofa project
 

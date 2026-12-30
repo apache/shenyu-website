@@ -2,6 +2,11 @@
   "name": "shenyu-website",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x",
+    "yarn": "1.22.x"
+  },
+  "packageManager": "yarn@1.22.22",
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
@@ -33,6 +38,9 @@
     "swiper": "^7.0.1",
     "url-loader": "^4.1.1",
     "yarn": "^1.22.19"
+  },
+  "devDependencies": {
+    "markdownlint-cli": "0.25.0"
   },
   "resolutions": {
     "webpack": "5.97.1"

@@ -123,6 +123,46 @@ LOCAL, ZOOKEEPER, NACOS, EUREKA, ETCD
 
 ![local-selector-zh.png](/img/shenyu/plugin/discovery/local-selector-zh.png)
 
+#### 为 Divide 上游节点添加标签 {#divide-labels}
+
+**开发版（2.7.3-SNAPSHOT）。** 以下 LOCAL 示例依据 ShenYu `59c9f004` 的 Admin 和网关实现编写。运行 [Divide A/B 测试](../../plugin-center/proxy/divide-plugin.md#divide-canary)时，在同一个选择器下添加两个节点，分别为 `127.0.0.1:8081`（Stable）和 `127.0.0.1:8082`（Canary）。两个节点均使用 `protocol: "http://"` 和 `status: 0`（在线），权重设为正数。确认两个节点都能访问 `/version`。
+
+将版本写入 `props.labels.release`，保留原有的 `gray`、健康检查、预热等属性。所有使用该节点的规则共享这些属性。Divide 规则选择相应标签后，标签才参与分流。
+
+通过已认证的 Admin 客户端将 `GET /selector/{id}` 的响应保存为 `selector.json`。以下 `jq` 函数接收节点地址和要更新的属性，保留节点 ID，从选择器复制命名空间，并将 `props` 编码为 JSON 字符串。
+
+```shell
+prepare_upstream() {
+  jq -e --arg url "$1" --argjson patch "$2" '
+    .data as $s | $s.discoveryUpstreams[] | select(.url == $url) |
+    {id, discoveryHandlerId, namespaceId: $s.namespaceId, protocol, url, status, weight,
+     props: ((.props | fromjson) * $patch | tojson)}
+  ' selector.json
+}
+prepare_upstream 127.0.0.1:8081 '{"labels":{"release":"stable"}}' > stable.json
+prepare_upstream 127.0.0.1:8082 '{"labels":{"release":"canary"}}' > canary.json
+```
+
+将两个文件分别作为 JSON 请求体提交到 `POST /discovery-upstream`。传入已有的 `id` 会更新单个节点，省略 `id` 会新建节点。`PUT /discovery-upstream/{discoveryHandlerId}` 会替换整个节点列表。检查每次响应中的 `code: 200`，确认所有网关都已应用两次更新后再测试规则。
+
+#### 排空并恢复 Divide 上游节点 {#divide-draining}
+
+1. 确认其余节点能承接流量。重新获取 `selector.json`，执行以下命令，将 `drain.json` 提交到 `POST /discovery-upstream`。这会将 `props.draining` 设为 `true`，同时保留节点的注册信息和在线状态。
+
+   ```shell
+   prepare_upstream 127.0.0.1:8082 '{"draining":true}' > drain.json
+   ```
+
+2. 等待服务发现配置同步到**每个网关**，确认新请求不再到达 8082 端口。健康探测和粘性 Cookie 都无法让排空中的节点重新接收新请求。如果这是最后一个 Canary 节点，新的 Canary 请求会触发规则的初始空池策略。
+3. 观察节点上的在途请求和流式响应。它们会继续执行，直到完成或达到各自的超时时间。之后再重启服务。如果要永久移除节点，此时可以下线并注销。
+4. 节点重启后，检查就绪状态和 `/version`。重新获取 `selector.json`，执行以下命令，将 `restore.json` 提交到同一接口。
+
+   ```shell
+   prepare_upstream 127.0.0.1:8082 '{"draining":false}' > restore.json
+   ```
+
+5. 等待同步后，确认健康节点能再次收到匹配的请求。如果已注销节点，需先带上原标签重新注册。要查看单个网关上的节点状态，可参阅 [Divide 上游节点准入诊断](https://github.com/apache/shenyu/blob/59c9f004308568f180111f105460e9a140ddfa23/docs/divide-upstream-eligibility.md)。
+
 ### 3.2 ZooKeeper/Nacos/Eureka/Etcd模式
 
 - ZooKeeper/Nacos/Eureka/Etcd模式下，支持插件级别和选择器级别的服务发现配置。

@@ -645,3 +645,16 @@ The apache shenyu alert notice configuration.
 | enabled            | Boolean | false                                           |    No    |         Whether to enable alarm message.          |
 | admins             | String  | "localhost:9095"                                |    No    | Report alarm message to shenyu admin server list. |
 
+##### shenyu.diagnostics (2.7.3-SNAPSHOT) {#diagnostics}
+
+Restrict network access and require authentication before [enabling bundle downloads](../../operations/diagnostics.md#gateway-bundle). The Gateway assembles the ZIP in memory.
+
+| Name | Default | Scope |
+| --- | --- | --- |
+| `enabled` | `false` | Set to `true` to register `GET /actuator/diagnostics/bundle`. |
+| `max-section-bytes` | `524288` | Uncompressed bytes per section. Excess content can be truncated or skipped. |
+| `max-total-bytes` | `4194304` | Sum of uncompressed entries including `manifest.json`. Export fails if the manifest alone cannot fit. |
+| `section-timeout-ms` | `2000` | Wait per collector in milliseconds, capped by the remaining collection time. A timeout marks the section `FAILED`. |
+| `total-timeout-ms` | `8000` | Shared collection budget in milliseconds. Identity lookup, manifest generation, compression and download take additional time. |
+| `max-concurrent-jobs` | `2` | Jobs per Gateway service, minimum `1`. A job holds its slot through ZIP assembly. Excess requests receive a bundle with all sections `SKIPPED`. |
+

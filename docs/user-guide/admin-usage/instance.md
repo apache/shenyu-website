@@ -31,3 +31,7 @@ Users can log in to the shenyu-admin backend, select [Basic Configuration - Inst
 
 <img src="/img/shenyu/basicConfig/instance/instance-visual.png" width="80%" height="50%" />
 
+## Investigate an instance (2.7.3-SNAPSHOT)
+
+After checking the last heartbeat, use the instance ID and incident window to [open metrics, logs and traces](../../operations/diagnostics.md#admin-links). For runtime and configuration details, [download a diagnostic bundle](../../operations/diagnostics.md#gateway-bundle) from the affected Gateway if collection is enabled.
+

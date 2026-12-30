@@ -270,3 +270,13 @@ Spring ldap properties:
 |Name                      | Type  |  Default   | Required  | Description                        |
 |:------------------------ |:----- |:-------: |:-------:|:----------------------------|
 | white-list | List |  null  | No  |white list|
+
+##### shenyu.observability (2.7.3-SNAPSHOT) {#observability}
+
+Admin uses these optional URL templates to [open external dashboards for an instance](../../operations/diagnostics.md#admin-links). A blank template returns `NOT_CONFIGURED` for that link. Keep credentials out of URLs.
+
+| Name | Type | Default | Destination |
+| --- | --- | --- | --- |
+| `metrics-url-template` | String | Unset | Metrics dashboard |
+| `logs-url-template` | String | Unset | Log search |
+| `trace-url-template` | String | Unset | Trace search for the instance and time window |

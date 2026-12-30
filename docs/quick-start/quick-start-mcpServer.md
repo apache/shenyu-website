@@ -48,43 +48,73 @@ To support `McpServer`, include the following dependencies in the gateway's `pom
 
 Download [shenyu-examples-mcp](https://github.com/apache/shenyu/tree/v2.7.2/shenyu-examples/shenyu-examples-mcp).
 
-Execute the `org.apache.shenyu.examples.http.ShenyuTestHttpApplication` main method to start project.
-
-The following log appears when the startup is successful:
-
-```shell
-2025-11-07T22:39:35.596+08:00  INFO 4336 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8150 (http) with context path ''
-2025-11-07T22:39:35.673+08:00  INFO 4336 --- [           main] o.a.shenyu.ShenyuTestMcpApplication      : Started ShenyuTestMcpApplication in 2.125 seconds (process running for 2.571)
-2025-11-07T22:39:36.086+08:00  INFO 4336 --- [or_consumer_-65] o.a.s.r.client.http.utils.RegisterUtils  : login success: {"id":"1","userName":"admin","role":1,"enabled":true,"dateCreated":"2025-11-07 22:39:25","dateUpdated":"2025-11-07 22:39:25","token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyTmFtZSI6ImFkbWluIiwiZXhwIjoxNzYyNjEyNzc2fQ.kSfDHEMBR99G4pUv28Bw2ZV3CcUxZTFH91Nyb7IJZxA","expiredTime":86400000} 
-2025-11-07T22:39:36.153+08:00  INFO 4336 --- [or_consumer_-65] o.a.s.r.client.http.utils.RegisterUtils  : mcp client register success: {"metaDataRegisterDTO":{"appName":"/order","contextPath":"/order","path":"http://localhost:8150","pathDesc":"","rpcType":"mcp","serviceName":"","methodName":"findAll","ruleName":"findAllOrder","parameterTypes":"","enabled":true,"host":"192.168.219.1","port":-1,"pluginNames":[],"registerMetaData":false,"timeMillis":1762526375637,"addPrefixed":false,"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385"},"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385","mcpConfig":"{\"name\":\"findAllOrder\",\"parameters\":[],\"requestConfig\":\"{\\\"requestTemplate\\\":{\\\"url\\\":\\\"/order/findAll\\\",\\\"method\\\":\\\"Get\\\",\\\"argsPosition\\\":{},\\\"argsToJsonBody\\\":\\\"false\\\",\\\"headers\\\":[{\\\"aaa\\\":\\\"bbb\\\"}]}}\",\"description\":\"find all order\"}"} 
-2025-11-07T22:39:36.153+08:00  INFO 4336 --- [or_consumer_-66] o.a.s.r.client.http.utils.RegisterUtils  : mcp client register success: {"metaDataRegisterDTO":{"appName":"/order","contextPath":"/order","path":"http://localhost:8150","pathDesc":"","rpcType":"mcp","serviceName":"","methodName":"findByName","ruleName":"findByName","parameterTypes":"java.lang.String","enabled":true,"host":"192.168.219.1","port":-1,"pluginNames":[],"registerMetaData":false,"timeMillis":1762526375655,"addPrefixed":false,"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385"},"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385","mcpConfig":"{\"name\":\"findByName\",\"parameters\":[{\"name\":\"name\",\"in\":\"query\",\"description\":\"name\",\"required\":false}],\"requestConfig\":\"{\\\"requestTemplate\\\":{\\\"url\\\":\\\"/order/findByName\\\",\\\"method\\\":\\\"GET\\\",\\\"argsPosition\\\":{\\\"name\\\":\\\"query\\\"},\\\"argsToJsonBody\\\":\\\"false\\\",\\\"headers\\\":[]}}\",\"description\":\"findByName\"}"} 
-2025-11-07T22:39:36.153+08:00  INFO 4336 --- [or_consumer_-67] o.a.s.r.client.http.utils.RegisterUtils  : mcp client register success: {"metaDataRegisterDTO":{"appName":"/order","contextPath":"/order","path":"http://localhost:8150","pathDesc":"","rpcType":"mcp","serviceName":"","methodName":"findById","ruleName":"findOrderById","parameterTypes":"java.lang.String","enabled":true,"host":"192.168.219.1","port":-1,"pluginNames":[],"registerMetaData":false,"timeMillis":1762526375670,"addPrefixed":false,"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385"},"namespaceId":"649330b6-c2d7-4edc-be8e-8a54df9eb385","mcpConfig":"{\"name\":\"findOrderById\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"description\":\"the id of order\",\"required\":true,\"type\":\"string\"}],\"requestConfig\":\"{\\\"requestTemplate\\\":{\\\"url\\\":\\\"/order/findById\\\",\\\"method\\\":\\\"Get\\\",\\\"argsPosition\\\":{\\\"id\\\":\\\"path\\\"},\\\"argsToJsonBody\\\":\\\"false\\\",\\\"headers\\\":[{\\\"aaa\\\":\\\"bbb\\\"}]}}\",\"description\":\"find order by id\"}"} 
-```
+Execute the `org.apache.shenyu.examples.ShenyuTestMcpApplication` main method to start project.
 
 ## Testing
 
-The `shenyu-examples-http` project will automatically register interface methods annotated with `@ShenyuMcpTool` and `@ShenyuSpringMvcClient` in the Apache ShenYu gateway after successful startup.
+The sample service listens on port 8150. In Admin, check the `mcpServer` selector, the `findAllOrder` tool and the Divide route to the sample service. The commands below assume a gateway on port 9195 and a selector base path of `/mcp`. Substitute the path shown in your selector. Use Bash, curl and jq.
 
-Go to Plugin List -> mcp -> McpServer and Plugin List -> proxy -> divide to view the plugin rule configuration list:
+![MCP rules](/img/shenyu/quick-start/mcpServer/mcp-server-rule-list.png)
 
-![](/img/shenyu/quick-start/mcpServer/mcp-server-rule-list.png)
+![Divide upstream](/img/shenyu/quick-start/mcpServer/divide-discovery-upstream-config.png)
 
-![](/img/shenyu/quick-start/mcpServer/divide-rule-list.png)
+### Streamable HTTP {#streamable-http}
 
-Please ensure that the `divide` plugin's `discovery upstream` contains the following configuration:
+Initialize once. The legacy handler accepts `2025-03-26` (default) and `2025-11-25`. Other requested versions return HTTP 400. A successful response includes the negotiated version and a new `Mcp-Session-Id` header.
 
-![](/img/shenyu/quick-start/mcpServer/divide-discovery-upstream-config.png)
+```bash
+gateway=http://localhost:9195
+url="$gateway/mcp/streamablehttp"
+headers=$(mktemp)
+curl -sS -D "$headers" "$url" -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"demo","version":"1.0"}}}'
+session=$(awk 'tolower($1)=="mcp-session-id:" {print $2}' "$headers" | tr -d '\r')
+rm "$headers"
+printf '\nMcp-Session-Id: %s\n' "$session"
+```
 
-Below, a custom Agent is used to simulate a client calling the `shenyu Mcp Server` service through `mcp sse`:
+Check that the session ID is present. In the same shell, send the initialized notification, list the tools and invoke `findAllOrder`.
 
-Create an `mcp` client and add the following URL in it. If you are using a commercial Agent, please add the URL in its relevant configuration.
+```bash
+post_mcp() {
+  curl -sS "$url" -H 'Content-Type: application/json' -H "Mcp-Session-Id: $session" \
+    -d "$1" -w '\nHTTP %{http_code}\n'
+}
+call_tool() {
+  post_mcp "$(jq -nc --argjson id "$1" --arg name "$2" --argjson args "$3" \
+    '{jsonrpc:"2.0",id:$id,method:"tools/call",params:{name:$name,arguments:$args}}')"
+}
+post_mcp '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}'
+post_mcp '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+call_tool 3 findAllOrder '{}'
+```
 
-![](/img/shenyu/quick-start/mcpServer/create-mcp-client.png)
+The notification returns HTTP 202 with an empty body. The next two responses have IDs `2` and `3`. Look for `hello apache shenyu , mcp findAll success` in the tool result. Keep `call_tool` for the [request encoding examples](../plugin-center/mcp/mcp-server-plugin.md#request-examples).
 
-![](/img/shenyu/quick-start/mcpServer/add-url.png)
+### SSE
 
-Let the Agent initiate a tool call.
+In one terminal, keep the event stream open.
 
-![](/img/shenyu/quick-start/mcpServer/user-question-en.png)
+```bash
+curl -NsS -H 'Accept: text/event-stream' http://localhost:9195/mcp/sse
+```
 
-![](/img/shenyu/quick-start/mcpServer/agent-result-en.png)
+In a second terminal set `endpoint` to the path from the `endpoint` event, including its query string. Replace the sample value with everything after `data:`. The path follows the selector's `messageEndpoint`.
+
+```bash
+endpoint='/mcp/message?sessionId=REPLACE_ME'
+send_sse() {
+  curl -sS "http://localhost:9195$endpoint" -H 'Content-Type: application/json' -d "$1"
+}
+send_sse '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"demo","version":"1.0"}}}'
+```
+
+Check the first terminal for the negotiated protocol version in the reply with ID `1`. The SSE example uses `2024-11-05`. Continue in the second terminal and read the results on the original stream.
+
+```bash
+send_sse '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}'
+send_sse '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+send_sse '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"findAllOrder","arguments":{}}}'
+```
+
+For session recovery and response limits, see [MCP tool integration](../user-guide/proxy/mcp-tool-proxy.md#sessions).

@@ -4,7 +4,7 @@ keywords: ["Motan"]
 description:  Motan插件
 ---
 
-2.7.2 默认发行包不包含 Motan 插件。启用前需安装 [plugin-store](https://github.com/apache/shenyu-plugin-store) 中兼容的外部扩展，详见[升级指南](../../deployment/upgrade-2.7.2.md)。
+2.7.2 的 Bootstrap 发行包未包含 plugin-store 的网关组件 `shenyu-spring-boot-starter-plugin-motan`。自动注册还需在服务端和 Admin 分别安装 plugin-store 的 `shenyu-spring-boot-starter-client-motan` 和 `shenyu-admin-register-motan`。使用以下配置前，请先核对[版本和安装步骤](../../deployment/plugin-ownership-migration.md)。
 
 ## 说明
 

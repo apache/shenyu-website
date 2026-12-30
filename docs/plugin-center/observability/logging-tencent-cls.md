@@ -6,7 +6,7 @@ description: logging plugin
 
 :::note 2.7.2
 
-External components (`shenyu-spring-boot-starter-plugin-logging-tencent-cls`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-logging-tencent-cls`. Check the [release matrix and installation steps](../../deployment/plugin-ownership-migration.md) before using this configuration.
 
 :::
 
@@ -44,17 +44,7 @@ ShenYu 2.5.1
 
 ## 2.2 Import pom
 
-- import maven config in shenyu-bootstrap project's `pom.xml` file.
-
-```xml
-<!-- shenyu logging-tencent-cls plugin start -->
-<dependency>
-  <groupId>org.apache.shenyu</groupId>
-  <artifactId>shenyu-spring-boot-starter-plugin-logging-tencent-cls</artifactId>
-  <version>${shenyu-plugin-store.version}</version>
-</dependency>
-<!-- shenyu logging-tencent-cls plugin end -->
-```
+Once a compatible extension release is available, add `org.apache.shenyu:shenyu-spring-boot-starter-plugin-logging-tencent-cls` to the gateway POM at that release version.
 
 ## 2.3 Enable plugin
 

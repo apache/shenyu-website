@@ -73,7 +73,7 @@ Custom `DiscoveryUpstreamDataSubscriber` implementations must replace `unSubscri
 
 ## External plugin migration
 
-Motan, SOFA, Tars, Hystrix, Casdoor, and Consul sync/registry extensions are not supplied by the default distribution. Install compatible [plugin-store](https://github.com/apache/shenyu-plugin-store) releases and preserve existing plugin configuration; do not assume the core gateway version is an extension release version. Follow the release-specific cutover guides for [Consul](https://github.com/apache/shenyu/blob/v2.7.2/docs/plugin-store-consul.md), [Casdoor](https://github.com/apache/shenyu/blob/v2.7.2/docs/plugin-store-casdoor.md), and [Hystrix](https://github.com/apache/shenyu/blob/v2.7.2/docs/plugin-store-hystrix.md). Hystrix is legacy compatibility support; new deployments should use Resilience4j.
+Check the [2.7.2 plugin and provider matrix](./plugin-ownership-migration.md) before upgrading. It lists the required Admin, gateway and client components, release availability and rollback steps. Keep your existing configuration and wait for a compatible release if you depend on an external runtime.
 
 ## AI and optional features
 

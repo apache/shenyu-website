@@ -5,7 +5,7 @@ description: Quick start with Tars
 
 :::note 2.7.2
 
-External components (`shenyu-spring-boot-starter-plugin-tars`, `tars`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-tars`. The service still uses the core client `shenyu-spring-boot-starter-client-tars:2.7.2`. Check the [release matrix and installation steps](../deployment/plugin-ownership-migration.md) before using this configuration.
 
 :::
 
@@ -16,7 +16,7 @@ This document introduces how to quickly access the Apache ShenYu Gateway using T
 
 Please refer to the deployment to select a way to start shenyu-admin. For example, start the Apache ShenYu gateway management system through [local deployment](../deployment/deployment-local) .
 
-After successful startup, you need to open the Sofa plugin on in the BasicConfig `->` Plugin.
+In Admin, open Basic Config → Plugin and enable `tars`.
 
 <img src="/img/shenyu/quick-start/tars/tars_open_en.png" width="60%" height="50%" />
 
@@ -26,21 +26,7 @@ If you are a startup gateway by means of source, can be directly run the ShenyuB
 
 
 
-`shenyu-bootstrap` need to import tars dependencies:
-
-```xml
-<dependency>
-    <groupId>org.apache.shenyu</groupId>
-    <artifactId>shenyu-spring-boot-starter-plugin-tars</artifactId>
-    <version>${shenyu-plugin-store.version}</version>
-</dependency>
-
-<dependency>
-    <groupId>com.tencent.tars</groupId>
-    <artifactId>tars-client</artifactId>
-    <version>1.7.2</version>
-</dependency>
-```
+Once a compatible extension release is available, add `org.apache.shenyu:shenyu-spring-boot-starter-plugin-tars` to the gateway POM at that release version. Resolve protocol libraries from the starter POM.
 
 ## Run the shenyu-examples-tars project
 

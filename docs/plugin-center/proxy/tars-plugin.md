@@ -6,7 +6,7 @@ description: Tars Plugin
 
 :::note 2.7.2
 
-External components (`tars`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
+Bootstrap 2.7.2 omits the plugin-store gateway starter `shenyu-spring-boot-starter-plugin-tars`. The service still uses the core client `shenyu-spring-boot-starter-client-tars:2.7.2`. Check the [release matrix and installation steps](../../deployment/plugin-ownership-migration.md) before using this configuration.
 
 :::
 
@@ -46,7 +46,7 @@ External components (`tars`) come from [plugin-store](https://github.com/apache/
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-client-tars</artifactId>
-            <version>${shenyu.version}</version>
+            <version>2.7.2</version>
         </dependency>
 ```
 

@@ -5,7 +5,7 @@ description: Motan快速开始
 
 :::note 2.7.2
 
-`motan`、`shenyu-spring-boot-starter-plugin-motan` 由 [plugin-store](https://github.com/apache/shenyu-plugin-store) 提供，不随默认 2.7.2 发行包分发。先安装兼容的扩展版本；示例中的 `shenyu-plugin-store.version` 应使用扩展版本，不能直接套用网关版本。外部协议示例已固定到 plugin-store 提交。
+2.7.2 的 Bootstrap 发行包未包含 plugin-store 的网关组件 `shenyu-spring-boot-starter-plugin-motan`。自动注册还需在服务端和 Admin 分别安装 plugin-store 的 `shenyu-spring-boot-starter-client-motan` 和 `shenyu-admin-register-motan`。使用以下配置前，请先核对[版本和安装步骤](../deployment/plugin-ownership-migration.md)。
 
 :::
 
@@ -27,40 +27,7 @@ description: Motan快速开始
 > 注意，在启动前，请确保网关已经引入相关依赖。
 > 本地已经成功启动zookeeper。
 
-引入网关对`Motan`的代理插件，在网关的 `pom.xml` 文件中增加如下依赖：
-
-```xml
-        <!-- apache shenyu motan plugin -->
-        <dependency>
-            <groupId>org.apache.shenyu</groupId>
-            <artifactId>shenyu-spring-boot-starter-plugin-motan</artifactId>
-            <version>${shenyu-plugin-store.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-core</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-registry-zookeeper</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-transport-netty4</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.weibo</groupId>
-            <artifactId>motan-springsupport</artifactId>
-            <version>1.1.9</version>
-        </dependency>
-```
+有兼容的扩展正式版后，在网关 POM 中引入 `org.apache.shenyu:shenyu-spring-boot-starter-plugin-motan`，版本号使用该扩展的发布版本。按 Starter POM 补齐协议依赖。
 
 
 ## 运行shenyu-examples-motan项目

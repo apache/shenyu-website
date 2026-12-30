@@ -4,13 +4,7 @@ keywords: ["Data Synchronization"]
 description: use different data-sync strategy
 ---
 
-:::note 2.7.2
-
-External components (`shenyu-spring-boot-starter-sync-data-consul`) come from [plugin-store](https://github.com/apache/shenyu-plugin-store), outside the default 2.7.2 distribution. Install a compatible extension release first; `shenyu-plugin-store.version` refers to the extension version, not automatically the gateway version. External protocol examples are pinned to a plugin-store commit.
-
-:::
-
-This document focuses on how to use different data synchronization strategies. Data synchronization refers to the strategy used to synchronize data to ShenYu gateway after shenyu-admin background operation data. ShenYu gateway currently supports ZooKeeper, WebSocket, HTTP Long Polling, Nacos, Etcd and Consul for data synchronization.
+In 2.7.2, Admin and Bootstrap include WebSocket (default), HTTP long polling, ZooKeeper, Nacos and etcd sync. Apollo is an optional, deprecated core module. Consul and Polaris are external. See the [release matrix and rollback steps](../../deployment/plugin-ownership-migration.md) before changing channels.
 
 <img src="/img/shenyu/dataSync/data-sync-config-dir-en.png" width="70%" height="60%" />
 
@@ -28,7 +22,7 @@ For details about the data synchronization principles, see [Data Synchronization
     <dependency>
         <groupId>org.apache.shenyu</groupId>
         <artifactId>shenyu-spring-boot-starter-sync-data-websocket</artifactId>
-        <version>${project.version}</version>
+        <version>2.7.2</version>
     </dependency>
 ```
 
@@ -76,7 +70,7 @@ After the connection is established, the data will be fully obtained once, and t
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-sync-data-zookeeper</artifactId>
-            <version>${project.version}</version>
+            <version>2.7.2</version>
         </dependency>
  ```
 
@@ -133,7 +127,7 @@ Add these dependencies in `pom.xml`:
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-sync-data-http</artifactId>
-            <version>${project.version}</version>
+            <version>2.7.2</version>
         </dependency>
 ```
 
@@ -183,7 +177,7 @@ Add these dependencies in `pom.xml`:
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-sync-data-nacos</artifactId>
-            <version>${project.version}</version>
+            <version>2.7.2</version>
         </dependency>
 ```
 
@@ -249,7 +243,7 @@ shenyu:
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-sync-data-etcd</artifactId>
-            <version>${project.version}</version>
+            <version>2.7.2</version>
             <exclusions>
                 <exclusion>
                     <groupId>io.grpc</groupId>
@@ -292,42 +286,20 @@ shenyu:
 
   <img src="/img/shenyu/dataSync/shenyu-data-sync-admin-etcd-yml.png" width="80%" height="70%" />
 
-
 ### Consul Synchronization Config
 
-* `Apache ShenYu` gateway config
-
-Add these dependencies in `pom.xml`:
-
-```xml
-<!-- apache shenyu data sync start use consul-->
-<dependency>
-  <groupId>org.apache.shenyu</groupId>
-  <artifactId>shenyu-spring-boot-starter-sync-data-consul</artifactId>
-  <version>${shenyu-plugin-store.version}</version>
-</dependency>
-```
-
-  <img src="/img/shenyu/dataSync/shenyu_consul_sync_gateway.jpg" width="80%" height="70%" />
-
-
-Add these config values in  yaml file:
+Consul requires `shenyu-admin-listener-consul` in Admin and `shenyu-spring-boot-starter-sync-data-consul` in the gateway from a compatible plugin-store release. Keep the existing KV entries. The gateway reads changes with the following settings.
 
 ```yaml
 shenyu:
-    sync:
-      consul:
-        url: http://localhost:8500
-        waitTime: 1000	# query wait time
-        watchDelay: 1000	# Data synchronization interval                             
+  sync:
+    consul:
+      url: http://localhost:8500
+      waitTime: 1000
+      watchDelay: 1000
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu_consul_gateway_sync_config.jpg" width="80%" height="70%" />
-
-
-* `shenyu-admin` config
-
-  Add these config values in  yaml file:
+Point Admin at the same endpoint.
 
 ```yaml
 shenyu:
@@ -336,49 +308,37 @@ shenyu:
       url: http://localhost:8500
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu_consul_admin_sync_config.jpg" width="80%" height="70%" />
+### Polaris Synchronization Config
+
+A compatible plugin-store release must provide `shenyu-admin-listener-polaris` for Admin and `shenyu-spring-boot-starter-sync-data-polaris` for the gateway. Match `shenyu.sync.polaris.url`, `namespace` and `fileGroup` on both sides. Registry providers are installed separately.
 
 ### Apollo Synchronization Config
 
-If you want to use Apollo as the data sync center, make sure the Apollo deployment and client runtime are compatible with JDK 17.
-
-* `Apache ShenYu` gateway config
-
-Download the corresponding version of the jar package from `https://repo1.maven.org/maven2/org/apache/shenyu/shenyu-spring-boot-starter-sync-data-apollo/`, and then put the jar package into the `/lib` directory.
-
-Add these config values in  yaml file:
+For 2.7.2, use the [Admin listener](https://repo.maven.apache.org/maven2/org/apache/shenyu/shenyu-admin-listener-apollo/2.7.2/) and the [gateway starter](https://repo.maven.apache.org/maven2/org/apache/shenyu/shenyu-spring-boot-starter-sync-data-apollo/2.7.2/) from the core release. The starter includes `shenyu-sync-data-apollo`. Keep existing Apollo keys and configure the gateway to read the same application and cluster.
 
 ```yaml
 shenyu:
   sync:
     apollo:
-    appId: shenyu
-    meta: http://localhost:8080
-    env: dev
-    clusterName: test
-    namespace: application
-```
-
-* `Apache ShenYu Admin` config
-
-Download the corresponding version of the jar package from `https://repo1.maven.org/maven2/org/apache/shenyu/shenyu-admin-listener-apollo/`, and then put the jar package into the `/lib` directory.
-
-
-```yaml
-shenyu:
-  sync:
-    apollo:
-      meta: http://localhost:8080
       appId: shenyu
-      portalUrl: http://localhost:8070
-      env: dev
-      clusterName: test
+      meta: http://localhost:8080
+      clusterName: default
       namespace: application
-      token: 0fff5645fc74ee5e0d63a6389433c8c8afc0beea31eed0279ecc1c8961d12da9
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu-data-sync-admin-apollo-yml.png" width="80%" height="70%" />
+Set `APOLLO_OPENAPI_TOKEN` on Admin to publish through the Apollo portal.
 
+```yaml
+shenyu:
+  sync:
+    apollo:
+      appId: shenyu
+      meta: http://localhost:8080
+      portalUrl: http://localhost:8070
+      env: DEV
+      clusterName: default
+      namespace: application
+      token: ${APOLLO_OPENAPI_TOKEN}
+```
 
-> After the data synchronization strategy of Apache ShenYu gateway and shenyu-admin is reconfigured, the microservice needs to be restarted.
-> the Apache ShenYu gateway and shenyu-admin must use the same synchronization strategy.
+Disable the old sync channel on both sides. Restart Admin and each gateway, then confirm a rule change reaches the gateway.

@@ -10,7 +10,7 @@ Shenyu offers Shenyu-Sdk to make it easy for services to quickly integrate with 
 
 <img src="/img/shenyu/sdk/shenyu-sdk_process.png" width="80%" height="50%" />
 
-The registration center supported by the gateway for client access includes (nacos, eureka, etcd, zookeeper, consul), and the following is the relevant guide for using **Zookeeper** registration center when `shenyu-bootstrap` and `application client` are used.
+In 2.7.2, the SDK client must declare `shenyu-registry-zookeeper` explicitly. On the gateway, the optional registry starter already includes this provider. See the [provider matrix](../../deployment/plugin-ownership-migration.md).
 
 ## Environment preparation
 
@@ -26,7 +26,7 @@ In the gateway's `pom.xml` file, introduce the following dependencies.
 <dependency>
     <groupId>org.apache.shenyu</groupId>
     <artifactId>shenyu-spring-boot-starter-registry</artifactId>
-    <version>${project.version}</version>
+    <version>2.7.2</version>
 </dependency>
 ```
 

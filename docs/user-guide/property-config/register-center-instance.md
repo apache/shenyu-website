@@ -4,7 +4,7 @@ keywords: ["register center"]
 description: Register Instance
 ---
 
-This document will introduce how to register the gateway instance to the registry. The `Apache ShenYu` gateway currently supports registration to `zookeeper` , `etcd` and `consul`.
+Gateway instance registration is optional in 2.7.2. The registry starter adds ZooKeeper, etcd, Nacos, Eureka and Kubernetes to Bootstrap. SDK and direct `shenyu-registry-core` consumers must select a provider separately. See the [provider matrix](../../deployment/plugin-ownership-migration.md).
 
 ### Add Maven dependency
 
@@ -15,7 +15,7 @@ First, introduce the following dependencies in the gateway's `pom.xml` file.
 <dependency>
     <groupId>org.apache.shenyu</groupId>
     <artifactId>shenyu-spring-boot-starter-registry</artifactId>
-    <version>${project.version}</version>
+    <version>2.7.2</version>
 </dependency>
 <!--shenyu registry end-->
 ```
@@ -27,7 +27,8 @@ First, introduce the following dependencies in the gateway's `pom.xml` file.
 Add the following configuration to the gateway's `yml` file:
 
 ```yaml
-registry:
+shenyu:
+  register:
     enabled: true
     registerType: zookeeper
     serverLists: localhost:2181 #config with your zk address, used by the cluster environment, separated with (,).
@@ -41,7 +42,8 @@ registry:
 Add the following configuration to the gateway's `yml` file:
 
 ```yaml
-registry:
+shenyu:
+  register:
     enabled: true
     registerType: etcd
     serverLists: http://localhost:2379 #config with your etcd address, used by the cluster environment, separated with (,).
@@ -52,21 +54,23 @@ registry:
 
 ### Use apollo
 
-Add the following configuration to the gateway's `yml` file:
+Apollo is deprecated in 2.7.2. Add `org.apache.shenyu:shenyu-registry-apollo:2.7.2` alongside the starter and set `APOLLO_OPENAPI_TOKEN` for your portal.
 
 ```yaml
-registry:
+shenyu:
+  register:
     enabled: true
     registerType: apollo
     serverLists: http://localhost:8080
     props:
-      env: dev
+      env: DEV
       appId: shenyu
       namespace: application
       clusterName: default
-      token: 0fff5645fc74ee5e0d63a6389433c8c8afc0beea31eed0279ecc1c8961d12da9
+      token: ${APOLLO_OPENAPI_TOKEN}
       portalUrl: http://localhost:8070
 ```
 
+### Use Consul
 
-> After the configuration is complete, start the gateway and it will successfully register to the corresponding registration center.
+`shenyu-registry-consul` is external. Check the [Consul gateway and SDK requirements](../sdk-usage/shenyu-sdk-consul.md) before selecting this provider.

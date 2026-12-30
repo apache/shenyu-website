@@ -10,7 +10,7 @@ Shenyu提供了Shenyu-Sdk方便让服务能够快速接入shenyu网关， 客户
 
 <img src="/img/shenyu/sdk/shenyu-sdk_process.png" width="80%" height="50%" />
 
-客户端接入网关的注册中心支持(nacos、eureka、etcd、zookeeper、consul)，下面为`shenyu-bootstrap`及`应用客户端`使用**Zookeeper**注册中心时的相关指引。
+2.7.2 的 SDK 客户端需显式引入 `shenyu-registry-etcd`。网关按需引入的注册中心 Starter 已包含该实现。参见[注册中心对照表](../../deployment/plugin-ownership-migration.md)。
 
 ## 环境准备
 
@@ -26,7 +26,7 @@ Shenyu提供了Shenyu-Sdk方便让服务能够快速接入shenyu网关， 客户
 <dependency>
     <groupId>org.apache.shenyu</groupId>
     <artifactId>shenyu-spring-boot-starter-registry</artifactId>
-    <version>${project.version}</version>
+    <version>2.7.2</version>
 </dependency>
 ```
 

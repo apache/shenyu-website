@@ -3,13 +3,7 @@ title: 数据同步配置
 description: 使用不同的数据同步策略
 ---
 
-:::note 2.7.2
-
-`shenyu-spring-boot-starter-sync-data-consul` 由 [plugin-store](https://github.com/apache/shenyu-plugin-store) 提供，不随默认 2.7.2 发行包分发。先安装兼容的扩展版本；示例中的 `shenyu-plugin-store.version` 应使用扩展版本，不能直接套用网关版本。外部协议示例已固定到 plugin-store 提交。
-
-:::
-
-本篇主要讲解如何配置数据同步策略，数据同步是指在 `shenyu-admin` 后台操作数据以后，使用何种策略将数据同步到 `Apache ShenYu` 网关。`Apache ShenYu` 网关当前支持`ZooKeeper`、`WebSocket`、`Http长轮询`、`Nacos`、`Etcd` 和 `Consul`进行数据同步。
+2.7.2 的 Admin 与 Bootstrap 随包提供 WebSocket（默认）、HTTP 长轮询、ZooKeeper、Nacos 和 etcd 同步。Apollo 是已弃用的主仓库可选组件。Consul 和 Polaris 已外置。切换前请核对[版本和回滚步骤](../../deployment/plugin-ownership-migration.md)。
 
 <img src="/img/shenyu/dataSync/data-sync-config-dir-zh.png" width="60%" height="50%" />
 
@@ -27,7 +21,7 @@ description: 使用不同的数据同步策略
     <dependency>
         <groupId>org.apache.shenyu</groupId>
         <artifactId>shenyu-spring-boot-starter-sync-data-websocket</artifactId>
-        <version>${project.version}</version>
+        <version>2.7.2</version>
     </dependency>
 ```
 
@@ -74,7 +68,7 @@ shenyu:
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-sync-data-zookeeper</artifactId>
-            <version>${project.version}</version>
+            <version>2.7.2</version>
         </dependency>
  ```
 
@@ -128,7 +122,7 @@ shenyu:
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-sync-data-http</artifactId>
-            <version>${project.version}</version>
+            <version>2.7.2</version>
         </dependency>
 ```
 
@@ -176,7 +170,7 @@ shenyu:
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-sync-data-nacos</artifactId>
-            <version>${project.version}</version>
+            <version>2.7.2</version>
         </dependency>
 ```
 
@@ -242,7 +236,7 @@ shenyu:
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-sync-data-etcd</artifactId>
-            <version>${project.version}</version>
+            <version>2.7.2</version>
             <exclusions>
                 <exclusion>
                     <groupId>io.grpc</groupId>
@@ -288,39 +282,18 @@ shenyu:
 
 ### Consul 同步配置
 
-* `Apache ShenYu`网关配置
-
-首先在 `pom.xml` 文件中引入以下依赖：
-
-```xml
-        <!-- apache shenyu data sync start use consul-->
-        <dependency>
-            <groupId>org.apache.shenyu</groupId>
-            <artifactId>shenyu-spring-boot-starter-sync-data-consul</artifactId>
-            <version>${shenyu-plugin-store.version}</version>
-        </dependency>
-```
-
-  <img src="/img/shenyu/dataSync/shenyu_consul_sync_gateway.jpg" width="80%" height="70%" />
-
-
-然后在 `yml` 文件中进行如下配置:
+Consul 需要从兼容的 plugin-store 发行版中为 Admin 引入 `shenyu-admin-listener-consul`，为网关引入 `shenyu-spring-boot-starter-sync-data-consul`。保留已有的 KV 数据。网关使用以下配置读取变更。
 
 ```yaml
 shenyu:
   sync:
     consul:
-	  url: http://localhost:8500
-      waitTime: 1000	# 查询等待时间
-      watchDelay: 1000	# 数据同步间隔时间
+      url: http://localhost:8500
+      waitTime: 1000
+      watchDelay: 1000
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu_consul_gateway_sync_config.jpg" width="80%" height="70%" />
-
-
-* `shenyu-admin` 配置
-
-在 `yml` 文件中进行如下配置:
+Admin 使用同一地址。
 
 ```yaml
 shenyu:
@@ -329,55 +302,37 @@ shenyu:
       url: http://localhost:8500
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu_consul_admin_sync_config.jpg" width="80%" height="70%" />
+### Polaris 同步配置
 
-
-
-> 在`Apache ShenYu`网关和`shenyu-admin` 重新配置数据同步策略后，需要重启服务。
->
-> `Apache ShenYu`网关 和 `shenyu-admin` 必须使用相同的同步策略。
+需要从兼容的 plugin-store 发行版中为 Admin 安装 `shenyu-admin-listener-polaris`，为网关安装 `shenyu-spring-boot-starter-sync-data-polaris`。两端的 `shenyu.sync.polaris.url`、`namespace` 和 `fileGroup` 应保持一致。注册中心实现需另行安装。
 
 ### Apollo同步配置
 
-Apollo仅支持Java [8,17)版本，如果您要使用apollo作为数据同步中心，请确保您的JDK版本在[8,17)之间。
-
-* `Apache ShenYu`网关配置
-
-从`https://repo1.maven.org/maven2/org/apache/shenyu/shenyu-spring-boot-starter-sync-data-apollo/` 下载对应版本的jar包，然后将jar包放到`/lib`目录下。
-
-在yaml文件中添加如下配置：
+2.7.2 使用主仓库发布的 [Admin 监听器](https://repo.maven.apache.org/maven2/org/apache/shenyu/shenyu-admin-listener-apollo/2.7.2/)和[网关 Starter](https://repo.maven.apache.org/maven2/org/apache/shenyu/shenyu-spring-boot-starter-sync-data-apollo/2.7.2/)。Starter 已包含 `shenyu-sync-data-apollo`。保留已有的 Apollo 键，网关从同一应用和集群读取配置。
 
 ```yaml
 shenyu:
   sync:
     apollo:
-    appId: shenyu
-    meta: http://localhost:8080
-    env: dev
-    clusterName: test
-    namespace: application
-```
-
-* `Apache ShenYu Admin` 配置
-
-从`https://repo1.maven.org/maven2/org/apache/shenyu/shenyu-admin-listener-apollo/` 下载对应版本的jar包，然后将jar包放到`/lib`目录下。
-
-在yaml文件中添加如下配置：
-
-```yaml
-shenyu:
-  sync:
-    apollo:
-      meta: http://localhost:8080
       appId: shenyu
-      portalUrl: http://localhost:8070
-      env: dev
-      clusterName: test
+      meta: http://localhost:8080
+      clusterName: default
       namespace: application
-      token: 0fff5645fc74ee5e0d63a6389433c8c8afc0beea31eed0279ecc1c8961d12da9
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu-data-sync-admin-apollo-yml.png" width="80%" height="70%" />
+在 Admin 设置 `APOLLO_OPENAPI_TOKEN`，通过 Apollo Portal 发布配置。
 
-> 在`Apache ShenYu`网关和`shenyu-admin` 重新配置数据同步策略后，需要重启服务。
-> `Apache ShenYu`网关 和 `shenyu-admin` 必须使用相同的同步策略。
+```yaml
+shenyu:
+  sync:
+    apollo:
+      appId: shenyu
+      meta: http://localhost:8080
+      portalUrl: http://localhost:8070
+      env: DEV
+      clusterName: default
+      namespace: application
+      token: ${APOLLO_OPENAPI_TOKEN}
+```
+
+停用两端旧的同步通道。重启 Admin 和各网关，确认规则变更能够同步到网关。

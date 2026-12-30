@@ -89,138 +89,89 @@ Detailed instruction of interface methods:
 
 ## Single Responsibility Plugin in Multiple Languages
 
-* The above is about writing a single responsibility plugin in Java. If you want to write plugins in another language, at least the language you are good at supporting `WASM`, you can find resources [here](https://shenyu.apache.org/docs/design/wasm-plugin-design/) . After you have learned about `WASM`, let's introduce the following dependency to build the Java part of the plugin:
+Use `org.apache.shenyu:shenyu-plugin-wasm-api:2.7.2` for a plugin that runs independently of selector and rule matching. This example uses Java 17 and the [echo guest](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-plugin/shenyu-plugin-wasm-api/src/test/wasm-concurrent/echo.wat) from ShenYu 2.7.2. The guest exports `execute(i64)`, asks Java for a message and sends the bytes back. The Java plugin checks the reply before continuing the chain.
 
-```xml
-<dependency>
-    <groupId>org.apache.shenyu</groupId>
-    <artifactId>shenyu-plugin-wasm-api</artifactId>
-    <version>${project.version}</version>
-</dependency>
-```
-
-* Add a new class `MyShenyuWasmPlugin`, inherit from `org.apache.shenyu.plugin.wasm.api.AbstractWasmPlugin`
+Save this class in `src/main/java/example/EchoPlugin.java`.
 
 ```java
-package x.y.z;
+package example;
 
-public class MyShenyuWasmPlugin extends AbstractWasmPlugin {
-    
-    private static final Map<Long, String> RESULTS = new ConcurrentHashMap<>();
-    
-    @Override
-    public int getOrder() {
-        // your plugin order
-        return 0;
-    }
-    
+import com.dylibso.chicory.runtime.Memory;
+import org.apache.shenyu.plugin.api.ShenyuPluginChain;
+import org.apache.shenyu.plugin.wasm.api.AbstractWasmPlugin;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicLong;
+
+public final class EchoPlugin extends AbstractWasmPlugin {
+    private static final AtomicLong IDS = new AtomicLong();
+
     @Override
     public String named() {
-        return "yourPluginName";
+        return "wasmEcho";
     }
-    
+
     @Override
-    protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final Long argumentId) {
-        final String result = RESULTS.remove(argumentId);
-        // Results returned by calling other languages
-        return chain.execute(exchange);
+    public int getOrder() {
+        return -100;
     }
-    
+
     @Override
     protected Long getArgumentId(final ServerWebExchange exchange, final ShenyuPluginChain chain) {
-        // Need to generate unique IDs for parameters based on exchange and chain
-        return 0L;
+        return IDS.incrementAndGet();
     }
-    
-    @Override
-    protected Map<String, Func> initWasmCallJavaFunc(final Store<Void> store) {
-        Map<String, Func> funcMap = new HashMap<>();
-        funcMap.put("get_args", WasmFunctions.wrap(store, WasmValType.I64, WasmValType.I64, WasmValType.I32, WasmValType.I32,
-            (argId, addr, len) -> {
-                // Callbacks for obtaining parameters from Java in other languages
-                String config = "hello from java " + argId;
-                LOG.info("java side->" + config);
-                ByteBuffer buf = super.getBuffer();
-                for (int i = 0; i < len && i < config.length(); i++) {
-                    buf.put(addr.intValue() + i, (byte) config.charAt(i));
-                }
-                return Math.min(config.length(), len);
-            }));
-        funcMap.put("put_result", WasmFunctions.wrap(store, WasmValType.I64, WasmValType.I64, WasmValType.I32, WasmValType.I32,
-            (argId, addr, len) -> {
-                // Callbacks that pass call results to Java in other languages
-                ByteBuffer buf = super.getBuffer();
-                byte[] bytes = new byte[len];
-                for (int i = 0; i < len; i++) {
-                    bytes[i] = buf.get(addr.intValue() + i);
-                }
-                String result = new String(bytes, StandardCharsets.UTF_8);
-                RESULTS.put(argId, result);
-                LOG.info("java side->" + result);
-                return 0;
-            }));
-        return funcMap;
+
+    private static int offset(final Memory memory, final long address, final int length) {
+        long end = Math.min(Integer.MAX_VALUE, (long) memory.pages() * Memory.PAGE_SIZE);
+        if (address < 0 || length < 0 || address > end - length) {
+            throw new IllegalArgumentException("Invalid guest buffer");
         }
+        return Math.toIntExact(address);
     }
-```
 
-* Create projects in other languages, using the Rust language as an example:
+    @Override
+    protected long onGetArgs(final long id, final long address, final int capacity) {
+        Memory memory = getMemory();
+        int start = offset(memory, address, capacity);
+        byte[] data = ("你好 " + id).getBytes(StandardCharsets.UTF_8);
+        if (data.length > capacity) {
+            throw new IllegalArgumentException("Echo buffer too small");
+        }
+        memory.write(start, data);
+        return data.length;
+    }
 
-```shell
-cd {shenyu}/shenyu-plugin/{your_plugin_moodule}/src/main
-cargo new --lib your_plugin_name
-```
+    @Override
+    protected long onPutResult(final long id, final long address, final int length) {
+        Memory memory = getMemory();
+        byte[] bytes = memory.readBytes(offset(memory, address, length), length);
+        String result = new String(bytes, StandardCharsets.UTF_8);
+        if (!("你好 " + id).equals(result)) {
+            throw new IllegalArgumentException("Unexpected echo");
+        }
+        return 0;
+    }
 
-* Add `execute` method in `lib.rs`:
-
-```rust
-#[link(wasm_import_module = "shenyu")]
-extern "C" {
-    fn get_args(arg_id: i64, addr: i64, len: i32) -> i32;
-
-    fn put_result(arg_id: i64, addr: i64, len: i32) -> i32;
-}
-
-// Adding `#[no_mangle]` to prevent the Rust compiler from modifying method names is mandatory
-#[no_mangle]
-pub unsafe extern "C" fn execute(arg_id: i64) {
-    let mut buf = [0u8; 32];
-    let buf_ptr = buf.as_mut_ptr() as i64;
-    eprintln!("rust side-> buffer base address: {}", buf_ptr);
-    // Get parameters from Java
-    let len = get_args(arg_id, buf_ptr, buf.len() as i32);
-    let java_arg = std::str::from_utf8(&buf[..len as usize]).unwrap();
-    eprintln!("rust side-> recv:{}", java_arg);
-    // Add plugin logic for the Rust section here, such as rpc calls, etc
-    // Pass the call result of rust to Java
-    let rust_result = "rust result".as_bytes();
-    let result_ptr = rust_result.as_ptr() as i64;
-    _ = put_result(arg_id, result_ptr, rust_result.len() as i32);
+    @Override
+    protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final Long id) {
+        return chain.execute(exchange);
+    }
 }
 ```
 
-* Add `[lib]` to `Cargo.toml` and change `crate-type` to `["cdylib"]`. Ultimately, your `Cargo.toml` should look like:
+`WasmLoader` registers `shenyu.get_args` and `shenyu.put_result` and calls the two overrides above. The guest reserves 4,096 bytes at offset 1,024. The host checks the entire range before narrowing the `i64` address. The message `你好 1` takes eight UTF-8 bytes. Returning the Java character count would truncate the echo.
 
-```toml
-[package]
-name = "your_plugin_name"
-version = "0.1.0"
-edition = "2021"
+Set `SHENYU_HOME` to a checkout of `v2.7.2`. From your plugin module, copy the compiled guest into `src/main/resources` using the Java binary name as the filename.
 
-[dependencies]
-# ......
-
-[lib]
-crate-type = ["cdylib"]
+```sh
+fixtures="$SHENYU_HOME"/shenyu-plugin/shenyu-plugin-wasm-api/src/test/resources
+cp "$fixtures"/'org.apache.shenyu.plugin.wasm.api.WasmLoaderConcurrentTest$EchoPlugin.wasm' \
+  src/main/resources/example.EchoPlugin.wasm
 ```
 
-* Generate the wasm file:
-
-```shell
-cargo build --target wasm32-wasi --release
-```
-
-* You will see `{shenyu}/shenyu-plugin/{your_plugin_moodule}/src/main/{your_plugin_name}/target/wasm32-wasi/release/{your_plugin_name}.wasm`, then rename it, due to the `x.y.z.MyShenyuWasmPlugin`,the final wasm file name should be `x.y.z.MyShenyuWasmPlugin.wasm`, finally, put the wasm file in the `resources` folder of your plugin module.
+Register `@Bean EchoPlugin echoPlugin() { return new EchoPlugin(); }` in the gateway's Spring configuration. Both WASM libraries provide abstract classes and depend on your application to register the concrete beans. Neither library has a standalone starter. See [WASM plugin design](../design/wasm-plugin-design.md) for the callback lifecycle, memory ownership and execution limits.
 
 ## Matching Traffic Processing Plugin
 
@@ -339,37 +290,42 @@ public class CustomPlugin extends AbstractShenyuPlugin {
 
 ## Matching Traffic Processing Plugin in Multiple Languages
 
-* The general logic is similar to [Single Responsibility Plugin in Multiple Languages](#single-responsibility-plugin-in-multiple-languages) , but the dependency in Java and the methods that need to be added in other languages are different from `Single Responsibility Plugin in Multiple Languages`. The following are the dependency required for the Java part of the `Multi Language Matching Traffic Processing Plugin`:
+Use `org.apache.shenyu:shenyu-plugin-wasm-base:2.7.2` and extend `AbstractShenyuWasmPlugin` to run the guest's `doExecute(i64)` after matching. The [reference plugin](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-plugin/shenyu-plugin-wasm-base/src/test/java/org/apache/shenyu/plugin/wasm/base/gateway/ReferenceWasmPlugin.java) supplies a Chicory `Store` initializer to replace both default imports. These methods use `HostFunction` and `Store` from `com.dylibso.chicory.runtime`, `FunctionType` and `ValType` from `com.dylibso.chicory.wasm.types`, and `java.util.List`.
 
-```xml
-<dependency>
-    <groupId>org.apache.shenyu</groupId>
-    <artifactId>shenyu-plugin-wasm-base</artifactId>
-    <version>${project.version}</version>
-</dependency>
-```
+```java
+public ReferenceWasmPlugin() {
+    super(ReferenceWasmPlugin::registerImports);
+}
 
-* The following are the methods that must be added (using the Rust language as an example):
-
-```rust
-#[no_mangle]
-pub unsafe extern "C" fn doExecute(arg_id: i64) {
-    //......
+private static void registerImports(final Store store) {
+    FunctionType type = FunctionType.of(List.of(ValType.I64, ValType.I64, ValType.I32), List.of(ValType.I32));
+    store.addFunction(new HostFunction("shenyu", "get_args", type, ReferenceWasmPlugin::getArgs));
+    store.addFunction(new HostFunction("shenyu", "put_result", type, ReferenceWasmPlugin::putResult));
 }
 ```
 
-* The following are optional methods (using the Rust language as an example):
+The two callbacks use the calling `Instance`'s memory. `getArgs` writes a versioned binary frame with the selector, rule and request fields. It returns `-1` for a short buffer so the guest can retry. `putResult` copies the guest's decision to the exchange. Java continues the chain on `allow` and returns HTTP 403 on `deny`. The frame and return codes belong to this example.
 
-```rust
-#[no_mangle]
-pub unsafe extern "C" fn before(arg_id: i64) {
-    //......
+Register the plugin and its [configuration handler](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-plugin/shenyu-plugin-wasm-base/src/test/java/org/apache/shenyu/plugin/wasm/base/gateway/ReferenceWasmPluginDataHandler.java) in the gateway, as in [WasmGatewayTest](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-plugin/shenyu-plugin-wasm-base/src/test/java/org/apache/shenyu/plugin/wasm/base/gateway/WasmGatewayTest.java). Each bean loads its own `.wasm` resource.
+
+```java
+@Bean
+ReferenceWasmPlugin referenceWasmPlugin() {
+    return new ReferenceWasmPlugin();
 }
 
-#[no_mangle]
-pub unsafe extern "C" fn after(arg_id: i64) {
-    //......
+@Bean
+ReferenceWasmPluginDataHandler referenceWasmPluginDataHandler() {
+    return new ReferenceWasmPluginDataHandler();
 }
+```
+
+To try this example, run the following from the ShenYu `v2.7.2` source root with JDK 17. The tests use checked-in binaries. The gateway test sends real HTTP requests to a random local port and checks both allowed and rejected requests. The other suites exercise the echo guest concurrently and check timeouts and memory limits.
+
+```sh
+./mvnw -B -ntp -pl shenyu-plugin/shenyu-plugin-wasm-base -am test \
+  -Dtest=WasmGatewayTest,WasmLoaderConcurrentTest,WasmExecutionLimitsTest \
+  -Dsurefire.failIfNoSpecifiedTests=false -DskipRemoteResources=true -Djacoco.skip=true
 ```
 
 ## Subscribe your plugin data and do customized jobs

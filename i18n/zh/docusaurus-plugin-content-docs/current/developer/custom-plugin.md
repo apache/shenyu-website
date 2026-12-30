@@ -94,138 +94,89 @@ public interface ShenyuPlugin {
 
 ## 单一职责插件与多语言
 
-* 上述用java写单一职责插件，如果想用其他语言写插件，至少需要你擅长的语言支持`WASM`，你可以在[这里](https://shenyu.apache.org/zh/docs/design/wasm-plugin-design/) 找到一些资料。在你了解过`WASM`后，我们引入以下依赖来构建插件的java部分：
+无需匹配选择器和规则的插件可以使用 `org.apache.shenyu:shenyu-plugin-wasm-api:2.7.2`。下面用 Java 17 和 ShenYu 2.7.2 自带的 [回显示例](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-plugin/shenyu-plugin-wasm-api/src/test/wasm-concurrent/echo.wat) 演示一次调用。WASM 模块导出的 `execute(i64)` 从 Java 读取消息，再把收到的字节传回。Java 插件验证返回值后继续执行插件链。
 
-```xml
-<dependency>
-    <groupId>org.apache.shenyu</groupId>
-    <artifactId>shenyu-plugin-wasm-api</artifactId>
-    <version>${project.version}</version>
-</dependency>
-```
-
-* 用户新增一个类 `MyShenyuWasmPlugin`，直接继承 `org.apache.shenyu.plugin.wasm.api.AbstractWasmPlugin`
+将以下代码保存到 `src/main/java/example/EchoPlugin.java`。
 
 ```java
-package x.y.z;
+package example;
 
-public class MyShenyuWasmPlugin extends AbstractWasmPlugin {
-    
-    private static final Map<Long, String> RESULTS = new ConcurrentHashMap<>();
-    
-    @Override
-    public int getOrder() {
-        // 你的插件顺序
-        return 0;
-    }
-    
+import com.dylibso.chicory.runtime.Memory;
+import org.apache.shenyu.plugin.api.ShenyuPluginChain;
+import org.apache.shenyu.plugin.wasm.api.AbstractWasmPlugin;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicLong;
+
+public final class EchoPlugin extends AbstractWasmPlugin {
+    private static final AtomicLong IDS = new AtomicLong();
+
     @Override
     public String named() {
-        return "你的插件名称";
+        return "wasmEcho";
     }
-    
+
     @Override
-    protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final Long argumentId) {
-        final String result = RESULTS.remove(argumentId);
-        // 调用其他语言返回的结果
-        return chain.execute(exchange);
+    public int getOrder() {
+        return -100;
     }
-    
+
     @Override
     protected Long getArgumentId(final ServerWebExchange exchange, final ShenyuPluginChain chain) {
-        // 需要根据exchange和chain生成参数的唯一id
-        return 0L;
+        return IDS.incrementAndGet();
     }
-    
-    @Override
-    protected Map<String, Func> initWasmCallJavaFunc(final Store<Void> store) {
-        Map<String, Func> funcMap = new HashMap<>();
-        funcMap.put("get_args", WasmFunctions.wrap(store, WasmValType.I64, WasmValType.I64, WasmValType.I32, WasmValType.I32,
-            (argId, addr, len) -> {
-                // 其他语言从java获取参数的回调
-                String config = "hello from java " + argId;
-                LOG.info("java side->" + config);
-                ByteBuffer buf = super.getBuffer();
-                for (int i = 0; i < len && i < config.length(); i++) {
-                    buf.put(addr.intValue() + i, (byte) config.charAt(i));
-                }
-                return Math.min(config.length(), len);
-            }));
-        funcMap.put("put_result", WasmFunctions.wrap(store, WasmValType.I64, WasmValType.I64, WasmValType.I32, WasmValType.I32,
-            (argId, addr, len) -> {
-                // 其他语言把调用结果传给java的回调
-                ByteBuffer buf = super.getBuffer();
-                byte[] bytes = new byte[len];
-                for (int i = 0; i < len; i++) {
-                    bytes[i] = buf.get(addr.intValue() + i);
-                }
-                String result = new String(bytes, StandardCharsets.UTF_8);
-                RESULTS.put(argId, result);
-                LOG.info("java side->" + result);
-                return 0;
-            }));
-        return funcMap;
+
+    private static int offset(final Memory memory, final long address, final int length) {
+        long end = Math.min(Integer.MAX_VALUE, (long) memory.pages() * Memory.PAGE_SIZE);
+        if (address < 0 || length < 0 || address > end - length) {
+            throw new IllegalArgumentException("Invalid guest buffer");
         }
+        return Math.toIntExact(address);
     }
-```
 
-* 创建其他语言的项目，下面以rust语言为例：
+    @Override
+    protected long onGetArgs(final long id, final long address, final int capacity) {
+        Memory memory = getMemory();
+        int start = offset(memory, address, capacity);
+        byte[] data = ("你好 " + id).getBytes(StandardCharsets.UTF_8);
+        if (data.length > capacity) {
+            throw new IllegalArgumentException("Echo buffer too small");
+        }
+        memory.write(start, data);
+        return data.length;
+    }
 
-```shell
-cd {shenyu}/shenyu-plugin/{your_plugin_moodule}/src/main
-cargo new --lib your_plugin_name
-```
+    @Override
+    protected long onPutResult(final long id, final long address, final int length) {
+        Memory memory = getMemory();
+        byte[] bytes = memory.readBytes(offset(memory, address, length), length);
+        String result = new String(bytes, StandardCharsets.UTF_8);
+        if (!("你好 " + id).equals(result)) {
+            throw new IllegalArgumentException("Unexpected echo");
+        }
+        return 0;
+    }
 
-* 在`lib.rs`中新增`execute`方法：
-
-```rust
-#[link(wasm_import_module = "shenyu")]
-extern "C" {
-    fn get_args(arg_id: i64, addr: i64, len: i32) -> i32;
-
-    fn put_result(arg_id: i64, addr: i64, len: i32) -> i32;
-}
-
-// 加上`#[no_mangle]`以防止rust编译器修改方法名，这是必须的
-#[no_mangle]
-pub unsafe extern "C" fn execute(arg_id: i64) {
-    let mut buf = [0u8; 32];
-    let buf_ptr = buf.as_mut_ptr() as i64;
-    eprintln!("rust side-> buffer base address: {}", buf_ptr);
-    // 从java那边获取参数
-    let len = get_args(arg_id, buf_ptr, buf.len() as i32);
-    let java_arg = std::str::from_utf8(&buf[..len as usize]).unwrap();
-    eprintln!("rust side-> recv:{}", java_arg);
-    // 这里添加rust部分的插件逻辑，比如rpc调用等等
-    // 把rust的调用结果传给java
-    let rust_result = "rust result".as_bytes();
-    let result_ptr = rust_result.as_ptr() as i64;
-    _ = put_result(arg_id, result_ptr, rust_result.len() as i32);
+    @Override
+    protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final Long id) {
+        return chain.execute(exchange);
+    }
 }
 ```
 
-* 在`Cargo.toml`中新增`[lib]`并把`crate-type`改为`["cdylib"]`，最终你的`Cargo.toml`应该像这样：
+`WasmLoader` 注册 `shenyu.get_args` 和 `shenyu.put_result`，分别调用上面重写的两个方法。回显模块在偏移量 1,024 处预留了 4,096 字节。Java 先校验整个缓冲区的范围，再将 `i64` 地址转成 `int`。例如 `你好 1` 的 UTF-8 编码占 8 字节，返回 Java 字符数会导致回显内容被截断。
 
-```toml
-[package]
-name = "your_plugin_name"
-version = "0.1.0"
-edition = "2021"
+将 `SHENYU_HOME` 设为 `v2.7.2` 的源码根目录。在自己的插件模块下执行以下命令，将已编译的模块复制到 `src/main/resources`，文件名使用 Java 类的二进制名。
 
-[dependencies]
-# ......
-
-[lib]
-crate-type = ["cdylib"]
+```sh
+fixtures="$SHENYU_HOME"/shenyu-plugin/shenyu-plugin-wasm-api/src/test/resources
+cp "$fixtures"/'org.apache.shenyu.plugin.wasm.api.WasmLoaderConcurrentTest$EchoPlugin.wasm' \
+  src/main/resources/example.EchoPlugin.wasm
 ```
 
-* 生成wasm文件：
-
-```shell
-cargo build --target wasm32-wasi --release
-```
-
-* 你将看到`{shenyu}/shenyu-plugin/{your_plugin_moodule}/src/main/{your_plugin_name}/target/wasm32-wasi/release/{your_plugin_name}.wasm`，重命名wasm文件，结合`x.y.z.MyShenyuWasmPlugin`的类路径，wasm文件名是`x.y.z.MyShenyuWasmPlugin.wasm`，最后把wasm文件放到你插件模块的`resources`文件夹下。
+在网关的 Spring 配置中注册 `@Bean EchoPlugin echoPlugin() { return new EchoPlugin(); }`。两个 WASM 库都提供抽象类，具体的 Bean 由应用注册，库本身没有独立的 starter。回调生命周期、内存归属和执行限制见 [WASM 插件设计](../design/wasm-plugin-design.md)。
 
 ## 匹配流量处理插件
 
@@ -344,37 +295,42 @@ public class CustomPlugin extends AbstractShenyuPlugin {
 
 ## 匹配流量处理插件与多语言
 
-* 大体逻辑与[单一职责插件与多语言](#单一职责插件与多语言) 类似，但java部分的依赖、其他语言需要新增的方法与`单一职责插件与多语言`不同。以下是`多语言匹配流量处理插件`java部分所需要的依赖：
+引入 `org.apache.shenyu:shenyu-plugin-wasm-base:2.7.2` 并继承 `AbstractShenyuWasmPlugin`，即可在选择器和规则匹配后调用模块导出的 `doExecute(i64)`。[参考插件](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-plugin/shenyu-plugin-wasm-base/src/test/java/org/apache/shenyu/plugin/wasm/base/gateway/ReferenceWasmPlugin.java) 通过 Chicory 的 `Store` 初始化函数替换两个默认导入。下面的方法使用 `com.dylibso.chicory.runtime` 中的 `HostFunction` 和 `Store`、`com.dylibso.chicory.wasm.types` 中的 `FunctionType` 和 `ValType`，以及 `java.util.List`。
 
-```xml
-<dependency>
-    <groupId>org.apache.shenyu</groupId>
-    <artifactId>shenyu-plugin-wasm-base</artifactId>
-    <version>${project.version}</version>
-</dependency>
-```
+```java
+public ReferenceWasmPlugin() {
+    super(ReferenceWasmPlugin::registerImports);
+}
 
-* 以下是必须新增的方法(以rust语言为例)：
-
-```rust
-#[no_mangle]
-pub unsafe extern "C" fn doExecute(arg_id: i64) {
-    //......
+private static void registerImports(final Store store) {
+    FunctionType type = FunctionType.of(List.of(ValType.I64, ValType.I64, ValType.I32), List.of(ValType.I32));
+    store.addFunction(new HostFunction("shenyu", "get_args", type, ReferenceWasmPlugin::getArgs));
+    store.addFunction(new HostFunction("shenyu", "put_result", type, ReferenceWasmPlugin::putResult));
 }
 ```
 
-* 以下是可选的方法(以rust语言为例)：
+两个回调都操作当前调用的 `Instance` 的内存。`getArgs` 把选择器、规则和请求字段写入带版本号的二进制帧，缓冲区不足时返回 `-1`，由模块重试。`putResult` 将模块的判断结果复制到当前请求的 `exchange`。收到 `allow` 时 Java 继续执行插件链，收到 `deny` 时返回 HTTP 403。帧格式和返回码由本示例约定。
 
-```rust
-#[no_mangle]
-pub unsafe extern "C" fn before(arg_id: i64) {
-    //......
+参照 [WasmGatewayTest](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-plugin/shenyu-plugin-wasm-base/src/test/java/org/apache/shenyu/plugin/wasm/base/gateway/WasmGatewayTest.java)，在网关中注册插件和[配置处理器](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-plugin/shenyu-plugin-wasm-base/src/test/java/org/apache/shenyu/plugin/wasm/base/gateway/ReferenceWasmPluginDataHandler.java)。两个 Bean 分别加载各自的 `.wasm` 资源。
+
+```java
+@Bean
+ReferenceWasmPlugin referenceWasmPlugin() {
+    return new ReferenceWasmPlugin();
 }
 
-#[no_mangle]
-pub unsafe extern "C" fn after(arg_id: i64) {
-    //......
+@Bean
+ReferenceWasmPluginDataHandler referenceWasmPluginDataHandler() {
+    return new ReferenceWasmPluginDataHandler();
 }
+```
+
+用 JDK 17 在 ShenYu `v2.7.2` 源码根目录运行以下命令。测试直接使用仓库内的二进制文件。网关测试通过本地随机端口发送真实 HTTP 请求，验证放行和拒绝两条路径。另两组测试分别验证并发回显、超时和内存限制。
+
+```sh
+./mvnw -B -ntp -pl shenyu-plugin/shenyu-plugin-wasm-base -am test \
+  -Dtest=WasmGatewayTest,WasmLoaderConcurrentTest,WasmExecutionLimitsTest \
+  -Dsurefire.failIfNoSpecifiedTests=false -DskipRemoteResources=true -Djacoco.skip=true
 ```
 
 ## 订阅你的插件数据，进行自定义的处理

@@ -166,3 +166,11 @@ This build accepts only `2026-07-28` on this entry. Each POST carries one UTF-8 
 | `maxResponseBytes` | 1048576 | 1024–4194304, including SSE framing |
 
 Each request keeps its own identity and permissions. A single deadline covers identity resolution through response writing. A timeout or disconnect cancels the reactive subscription. Providers must handle cancellation and any compensation for business operations already performed.
+
+## Continue with the operational guides
+
+- [Remote tool aggregation](./aggregation) for fixed remote catalogs and recovery.
+- [Configured HTTP tools](./http-tools) for existing gateway routes.
+- [Structured result filtering](./result-filtering) for explicit JSON field removal.
+- [Resources](./resources) for the development-only resource contract.
+- [Trusted identities and tool permissions](./security) for the identity boundary used by all four guides.

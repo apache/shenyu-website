@@ -83,3 +83,7 @@ Both `tools/list` and `tools/call` use `(trusted grants − denials) ∩ Rule.al
 To check isolation, give a second caller a different keyAuth Rule, path and tenant, bind it with empty grants and match that path in Agent Gateway too. The first caller can still call `ping`. The second sees no tools and receives 403 on the same call. In a business tool, check the verified tenant and subject against each requested record in the provider.
 
 Restart after changing deployment bindings or mappings. Synced Rules affect new requests. In-flight calls keep their original identity and permissions, and revocation cannot undo side effects.
+
+## Related Agent Gateway guides
+
+The same identity boundary applies to [remote aggregation](./aggregation), [configured HTTP tools](./http-tools), [structured result filtering](./result-filtering) and [resources](./resources). Read those pages before enabling an optional feature.

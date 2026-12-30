@@ -68,5 +68,5 @@ openGauss 在 2.7.2 中复用 [PostgreSQL 初始化目录](https://github.com/ap
 在生产环境部署 Apache ShenYu 前，请确认管理平面已采取以下网络安全措施：
 
 - [ ] 通过防火墙规则、安全组、Kubernetes `NetworkPolicy` 或同等措施，将 ShenYu Admin 监听端口限制在可信内部网络，并仅允许授权运维人员或 Gateway 节点访问。
-- [ ] 不要将 Admin 的 `/websocket` 端点暴露到公网或其他不可信网络。该端点用于 ShenYu Admin 与 Gateway 节点之间的数据同步，因此按设计不进行身份认证，必须依靠网络层访问控制进行保护。
+- [ ] 仅允许可信网关访问 Admin 的 `/websocket`。跨主机使用 WSS，并在[两端配置相同的同步令牌](../user-guide/property-config/use-data-sync.md)。
 - [ ] 将 Gateway 数据平面与 Admin 管理平面分开暴露，不要通过公网负载均衡器或 Ingress 发布 Admin 管理平面。

@@ -62,16 +62,11 @@ ShenYu 中的 RBAC **不是**硬安全边界。它**不能**防护：
 
 ## 4. WebSocket 同步通道
 
-**`/websocket` 端点是有意不进行认证的，必须通过网络级访问控制来保护。**
+只允许可信网关通过内网访问 `/websocket`。跨主机部署时使用 TLS（WSS）。网关连接时没有用户 JWT，因此该路径跳过 Shiro 的用户登录过滤器。Admin 在握手时单独校验网关通过 `X-Shenyu-Sync-Token` 发送的同步令牌。令牌缺失、为空或不匹配时，Admin 拒绝握手，不会发送配置。
 
-Admin 服务在 `/websocket` 暴露一个 WebSocket 端点，供 Gateway（bootstrap）实例接收实时配置更新。该端点被明确排除在 Shiro 认证之外（参见 `application.yml` 中的 `shenyu.shiro.white-list`）。
+保留 Shiro 对该路径的豁免。检查 Origin 可以辅助限制来源，仍须校验同步令牌。不要记录握手请求头、签名密钥或配置正文。
 
-由于 Gateway 必须连接到此端点以同步插件、选择器和规则数据，WebSocket 通道在应用层没有认证机制。此通道的安全性完全取决于：
-
-- **网络隔离**：`/websocket` 端点只能被受信任内部网络中的 Gateway 实例访问。
-- **防火墙规则**：阻止外部访问 Admin 端口，同时也就保护了 WebSocket 端点。
-
-任何能够访问 `/websocket` 端点的人都可以接收 Gateway 的完整配置状态，包括插件规则、上游服务地址和认证密钥。这是有意为之：在受信任网络内，Gateway 是这些数据的合法消费者。
+参见 [2.7.2 两端同步配置](../../user-guide/property-config/use-data-sync.md)和 [Admin 集群凭证](../../deployment/deployment-cluster.md)。
 
 ## 5. 控制面与数据面
 

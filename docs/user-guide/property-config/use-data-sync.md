@@ -34,32 +34,29 @@ For details about the data synchronization principles, see [Data Synchronization
 
   <img src="/img/shenyu/dataSync/shenyu-data-sync-websocket-pom.png" width="80%" height="70%" />
 
+On 2.7.2, inject the same `SHENYU_SYNC_WEBSOCKET_TOKEN` into Admin and each gateway through a secret store. Keep this node credential separate from user JWTs. The URL below is for loopback only. Use private WSS URLs across hosts and separate multiple URLs with commas.
 
-Add these config values in  yaml file:
+**Bootstrap (gateway)**
 
 ```yaml
 shenyu:
   sync:
-    websocket :
-      # urls: address of shenyu-admin,multi-address will be separated with (,).
+    websocket:
       urls: ws://localhost:9095/websocket
-      allowOrigin: ws://localhost:9195
+      token: ${SHENYU_SYNC_WEBSOCKET_TOKEN}
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu-data-sync-websocket-yml.png" width="80%" height="70%" />
+**Admin**
 
-* `shenyu-admin` config
-
-  Add these config values in  yaml file:
-
-```yml
+```yaml
 shenyu:
   sync:
     websocket:
       enabled: true
+      token: ${SHENYU_SYNC_WEBSOCKET_TOKEN}
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu-data-sync-websocket-admin-yml.png" width="80%" height="70%" />
+A matching token allows the initial configuration sync. If the handshake fails, check that both processes received the same nonempty secret version and that the proxy forwards `X-Shenyu-Sync-Token`. In an isolated environment, verify rejection with a missing or different token, then restore it and restart. Never print the token. See the [security model](../../help/security-model/security-model.md).
 
 After the connection is established, the data will be fully obtained once, and the subsequent data will be updated and added increments, with good performance. It also supports disconnection (default: `30` seconds). This mode is recommended for data synchronization and is the default data synchronization strategy of ShenYu.
 

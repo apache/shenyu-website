@@ -17,6 +17,21 @@ This article introduces how to deploy the `Shenyu` gateway in cluster environmen
 * A server for Gateway Admin, this server must install mysql/pgsql/h2 and JDK17+.
 * A server for nginx.
 
+### Gateway replicas and Admin clustering (2.7.2)
+
+The example below uses one Admin. Inject its [JWT signing key](../user-guide/property-config/admin-property-config.md) through a secret store and share a [WebSocket sync token](../user-guide/property-config/use-data-sync.md) with every gateway. Adding gateway replicas alone does not require Admin clustering.
+
+For event forwarding between multiple Admin nodes, inject a separate, identical `SHENYU_CLUSTER_EVENT_SECRET` on each Admin. Merge these settings into the existing `shenyu` section.
+
+```yaml
+shenyu:
+  cluster:
+    enabled: true
+    event-secret: ${SHENYU_CLUSTER_EVENT_SECRET}
+```
+
+Protect event traffic with HTTPS (`shenyu.cluster.schema: https` on TLS-enabled nodes) or a trusted TLS mesh. Change a test rule in an isolated cluster and confirm that the peer receives the update. Admin sends `X-Shenyu-Cluster-Event-Secret` to `/cluster/data-change-event`. The receiver returns HTTP 403 if clustering is disabled or the credential is missing or mismatched. Check the mode, secret versions and proxy forwarding without logging header values.
+
 ### Start Apache ShenYu Admin
 
 * download and unzip [apache-shenyu-2.7.2-admin-bin.tar.gz](https://www.apache.org/dyn/closer.lua/shenyu/2.7.2/apache-shenyu-2.7.2-admin-bin.tar.gz) in your Gateway Admin server.

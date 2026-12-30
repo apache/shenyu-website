@@ -109,6 +109,7 @@ shenyu:
   sync:
     websocket:
       urls: ws://localhost:9095/websocket
+      token: ${SHENYU_SYNC_WEBSOCKET_TOKEN}
       allowOrigin: ws://localhost:9195
 #    zookeeper:
 #      url: localhost:2181
@@ -505,6 +506,7 @@ Netty HttpClient 代理的相关配置
 | 名称        | 类型   | 默认值 | 是否必填 | 说明                                               |
 | :---------- | :----- | :----: | :------: | :------------------------------------------------- |
 | urls        | String |   无   |    是    | `Admin`的websocket服务地址，多个地址用 `,` 分开 。 |
+| token | String | 无 | 是 | 2.7.2 的网关和 Admin 必须使用相同的同步令牌。请参阅[两端配置示例](./use-data-sync.md)。 |
 | allowOrigin | String |   无   |    否    | 设置允许的 `origins`, 多个参数以`;`分隔            |
 
 

@@ -33,31 +33,29 @@ description: 使用不同的数据同步策略
 
   <img src="/img/shenyu/dataSync/shenyu-data-sync-websocket-pom.png" width="80%" height="70%" />
 
-然后在 `yml` 文件中进行如下配置:
+在 2.7.2 中，通过密钥管理系统向 Admin 和每台网关注入相同的 `SHENYU_SYNC_WEBSOCKET_TOKEN`。这个令牌只用于节点同步，与用户登录 JWT 分开。下面的地址仅适用于本机。跨主机使用私网 WSS 地址，多个地址以逗号分隔。
+
+**Bootstrap（网关）**
 
 ```yaml
 shenyu:
   sync:
-    websocket :
-      # urls:是指 shenyu-admin的地址，如果有多个，请使用（,）分割。  
+    websocket:
       urls: ws://localhost:9095/websocket
-      allowOrigin: ws://localhost:9195
+      token: ${SHENYU_SYNC_WEBSOCKET_TOKEN}
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu-data-sync-websocket-yml.png" width="80%" height="70%" />
+**Admin**
 
-* `shenyu-admin 配置`
-
-  在 `yml` 文件中进行如下配置:
-
-```yml
+```yaml
 shenyu:
   sync:
     websocket:
       enabled: true
+      token: ${SHENYU_SYNC_WEBSOCKET_TOKEN}
 ```
 
-  <img src="/img/shenyu/dataSync/shenyu-data-sync-websocket-admin-yml.png" width="80%" height="70%" />
+凭证一致时，网关收到首批配置。若握手被拒，检查两侧是否注入了相同版本的非空令牌，以及代理是否转发了 `X-Shenyu-Sync-Token`。在隔离环境用缺失或错误的值验证拒绝路径，再恢复并重启。不要输出令牌。参见[安全模型](../../help/security-model/security-model.md)。
 
 当建立连接以后会全量获取一次数据，以后的数据都是增量的更新与新增，性能好。而且也支持断线重连 （默认`30`秒）。推荐使用此方式进行数据同步，也是`Apache ShenYu`默认的数据同步策略。
 

@@ -17,6 +17,21 @@ description: 集群部署
 * 准备一台已经安装了 mysql、pgsql、h2 和 JDK17+ 的服务器用于部署网关管理端。
 * 准备一台服务器用于部署Nginx。
 
+### 多个网关与多台 Admin（2.7.2）
+
+下面的部署只需一台 Admin。通过密钥管理系统向 Admin 注入 [JWT 签名密钥](../user-guide/property-config/admin-property-config.md)，并为它和所有网关配置同一份 [WebSocket 同步令牌](../user-guide/property-config/use-data-sync.md)。增加网关副本无需开启 Admin 集群模式。
+
+仅当多台 Admin 启用集群事件转发时，才在每台 Admin 上额外注入独立且一致的 `SHENYU_CLUSTER_EVENT_SECRET`。将下列配置合并到已有的 `shenyu` 节点。
+
+```yaml
+shenyu:
+  cluster:
+    enabled: true
+    event-secret: ${SHENYU_CLUSTER_EVENT_SECRET}
+```
+
+通过 HTTPS（已启用 TLS 的节点配置 `shenyu.cluster.schema: https`）或可信的 TLS 服务网格保护事件传输。在隔离环境中，修改一条测试规则并确认其他 Admin 收到更新。节点间通过 `X-Shenyu-Cluster-Event-Secret` 请求头向 `/cluster/data-change-event` 转发事件。集群模式未启用、密钥缺失或不匹配时，接收端返回 HTTP 403。检查节点配置、凭证版本和代理转发，切勿记录请求头内容。
+
 ### 启动 Apache ShenYu Admin
 
 * 在你的网关管理端服务器下载并解压 [apache-shenyu-2.7.2-admin-bin.tar.gz](https://www.apache.org/dyn/closer.lua/shenyu/2.7.2/apache-shenyu-2.7.2-admin-bin.tar.gz) 。

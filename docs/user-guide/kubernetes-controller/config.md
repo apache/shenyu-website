@@ -5,6 +5,8 @@ description: Kubernetes Controller Config
 
 This article introduces Kubernetes Controller configuration.
 
+See [load balancing by protocol](../../plugin-center/proxy/load-balancing.md) for weights, warm-up and active request tracking.
+
 ## Enable HTTPS
 
 To enable HTTPS, you need to configure the `sni protocol` in the `application.yml` file of the gateway:

@@ -123,6 +123,8 @@ divide 规则示例，通用规则配置请参考[选择器和规则](../../user
 
 下列 `loadBalance`、`timeout`、`retry`、`retryStrategy` 和 `retryBackOffSpec` 字段描述已发布的 `v2.7.2` 实现；`requestTimeout` 与 `poolGroup` 仅在 `2.7.3-SNAPSHOT` 中提供。
 
+各协议如何使用权重、预热和活跃计数，请参阅[负载均衡算法选择指南](./load-balancing.md)。
+
 - `loadBalance`：为 HTTP 请求选择上游实例。ShenYu 2.7.2 支持 `random`（默认）、`roundRobin`、`hash`、`leastActive`、`p2c` 和 `shortestResponse`。`hash` 根据客户端 IP 执行一致性哈希。`leastActive` 优先选择正在处理请求数最少的实例，并在数量相同时按预热调整后的权重选择。
 - `timeout`：调用`http`客户端的单次尝试超时时间，单位毫秒，默认值为 `3000`。在 `v2.7.2` 中，或 `2.7.3-SNAPSHOT` 未设置 `requestTimeout` 时，一次尝试在响应头到达时结束，因此该期限覆盖建连、等待响应和读取响应头，但不覆盖响应体。在 `2.7.3-SNAPSHOT` 中，设置 `requestTimeout`（包括 `0`）后，每次尝试变为 body-aware，并受该 `timeout` 上限约束；正的 `requestTimeout` 还会额外约束整个序列。
 - `retry`：调用`http`客户端失败后的重试次数，默认值为 `3`。哪些失败会被重试取决于所选的 `retryStrategy` 与 `retryBackOffSpec`：旧版 `current` 策略重试 `TimeoutException`、`ConnectTimeoutException`、`ReadTimeoutException` 与 `IllegalStateException`，但排除 `DataBufferLimitException`；默认 FAILOVER 路径重试所有错误（`th -> true`）；而 `fixed` 与 `exponential` 只重试 `GET` 请求的瞬时传输失败（与 `failover` 搭配时还包括上游 5xx 状态）。因此，只有默认 FAILOVER 路径会重试 `DataBufferLimitException`。

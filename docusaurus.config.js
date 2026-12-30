@@ -9,7 +9,7 @@ module.exports = {
     "Apache ShenYu - High-performance, multi-protocol, extensible, responsive API Gateway",
   url: "https://shenyu.apache.org/",
   baseUrl: "/",
-  onBrokenLinks: "log",
+  onBrokenLinks: "warn",
   favicon: "img/favicon.svg",
   scripts: [{ src: '/js/error-suppression.js', async: false, defer: false }],
   markdown: {

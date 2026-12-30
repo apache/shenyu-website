@@ -22,8 +22,8 @@
 
 <script src="https://widget.kapa.ai/kapa-widget.bundle.js" async data-website-id="b6a69ccf-2d41-41cd-96dd-855ef71b46c7" data-project-name="Apache ShenYu" data-project-color="#FF5C00" data-project-logo="https://shenyu.apache.org/img/favicon.svg" data-language="zh" data-color-scheme-selector="html[data-theme=dark]" data-modal-open-on-command-k="false" data-user-analytics-cookie-enabled="false" data-user-analytics-fingerprint-enabled="false" data-modal-title="Apache ShenYu 文档 AI 助手" data-launcher-button-text="AI 问答" data-ask-ai-input-placeholder="输入关于 Apache ShenYu 的问题..." data-chat-disclaimer="回答由 AI 基于 Apache ShenYu 文档生成，可能存在错误，请以官方文档为准。" data-example-questions="如何使用 Docker 部署 ShenYu？,如何配置 Divide 插件？,ShenYu 如何接入 Spring Cloud？,如何开启限流？" data-launcher-button-background-color="#fff7f1" data-launcher-button-hover-background-color="#ffe8d9" data-launcher-button-color="#c44712" data-launcher-button-border="1px solid #edc1a8" data-launcher-button-box-shadow="0 4px 16px rgba(74, 35, 15, 0.12)" data-launcher-button-background-color-dark="#20231f" data-launcher-button-hover-background-color-dark="#35271e" data-launcher-button-color-dark="#ffad85" data-launcher-button-border-dark="1px solid #72503c" data-launcher-button-box-shadow-dark="0 4px 16px rgba(0, 0, 0, 0.24)" data-modal-header-background-color="#ffffff" data-modal-header-color="#20201e" data-modal-header-background-color-dark="#20231f" data-modal-header-color-dark="#edeee9"></script>
 <script src="/js/error-suppression.js"></script><link rel="stylesheet" href="/zh/assets/css/styles.174ef621.css">
-<script src="/zh/assets/js/runtime~main.a384e2bd.js" defer="defer"></script>
-<script src="/zh/assets/js/main.26b0c1cd.js" defer="defer"></script>
+<script src="/zh/assets/js/runtime~main.08ddc972.js" defer="defer"></script>
+<script src="/zh/assets/js/main.038a7a39.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -129,10 +129,36 @@
 点击表格每行的 <code>编辑</code> 按钮，可以对 upstream 的每个参数进行修改：</li>
 </ul>
 <p><img decoding="async" loading="lazy" alt="local-selector-zh.png" src="/zh/assets/images/local-selector-zh-cad721e357d63479c186cad558c519fe.png" width="2826" height="1456" class="img_ev3q"></p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="divide-labels">为 Divide 上游节点添加标签<a href="#divide-labels" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h4>
+<p><strong>开发版（2.7.3-SNAPSHOT）。</strong> 以下 LOCAL 示例依据 ShenYu <code>59c9f004</code> 的 Admin 和网关实现编写。运行 <a class="" href="/zh/docs/plugin-center/proxy/divide-plugin#divide-canary">Divide A/B 测试</a>时，在同一个选择器下添加两个节点，分别为 <code>127.0.0.1:8081</code>（Stable）和 <code>127.0.0.1:8082</code>（Canary）。两个节点均使用 <code>protocol: &quot;http://&quot;</code> 和 <code>status: 0</code>（在线），权重设为正数。确认两个节点都能访问 <code>/version</code>。</p>
+<p>将版本写入 <code>props.labels.release</code>，保留原有的 <code>gray</code>、健康检查、预热等属性。所有使用该节点的规则共享这些属性。Divide 规则选择相应标签后，标签才参与分流。</p>
+<p>通过已认证的 Admin 客户端将 <code>GET /selector/{id}</code> 的响应保存为 <code>selector.json</code>。以下 <code>jq</code> 函数接收节点地址和要更新的属性，保留节点 ID，从选择器复制命名空间，并将 <code>props</code> 编码为 JSON 字符串。</p>
+<div class="language-shell codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-shell codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">prepare_upstream() {</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  jq -e --arg url &quot;$1&quot; --argjson patch &quot;$2&quot; &#x27;</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    .data as $s | $s.discoveryUpstreams[] | select(.url == $url) |</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    {id, discoveryHandlerId, namespaceId: $s.namespaceId, protocol, url, status, weight,</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">     props: ((.props | fromjson) * $patch | tojson)}</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  &#x27; selector.json</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">}</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">prepare_upstream 127.0.0.1:8081 &#x27;{&quot;labels&quot;:{&quot;release&quot;:&quot;stable&quot;}}&#x27; &gt; stable.json</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">prepare_upstream 127.0.0.1:8082 &#x27;{&quot;labels&quot;:{&quot;release&quot;:&quot;canary&quot;}}&#x27; &gt; canary.json</span><br></div></code></pre></div></div>
+<p>将两个文件分别作为 JSON 请求体提交到 <code>POST /discovery-upstream</code>。传入已有的 <code>id</code> 会更新单个节点，省略 <code>id</code> 会新建节点。<code>PUT /discovery-upstream/{discoveryHandlerId}</code> 会替换整个节点列表。检查每次响应中的 <code>code: 200</code>，确认所有网关都已应用两次更新后再测试规则。</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="divide-draining">排空并恢复 Divide 上游节点<a href="#divide-draining" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h4>
+<ol>
+<li class="">
+<p>确认其余节点能承接流量。重新获取 <code>selector.json</code>，执行以下命令，将 <code>drain.json</code> 提交到 <code>POST /discovery-upstream</code>。这会将 <code>props.draining</code> 设为 <code>true</code>，同时保留节点的注册信息和在线状态。</p>
+<div class="language-shell codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-shell codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">prepare_upstream 127.0.0.1:8082 &#x27;{&quot;draining&quot;:true}&#x27; &gt; drain.json</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p>等待服务发现配置同步到<strong>每个网关</strong>，确认新请求不再到达 8082 端口。健康探测和粘性 Cookie 都无法让排空中的节点重新接收新请求。如果这是最后一个 Canary 节点，新的 Canary 请求会触发规则的初始空池策略。</p>
+</li>
+<li class="">
+<p>观察节点上的在途请求和流式响应。它们会继续执行，直到完成或达到各自的超时时间。之后再重启服务。如果要永久移除节点，此时可以下线并注销。</p>
+</li>
+<li class="">
+<p>节点重启后，检查就绪状态和 <code>/version</code>。重新获取 <code>selector.json</code>，执行以下命令，将 <code>restore.json</code> 提交到同一接口。</p>
+<div class="language-shell codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-shell codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">prepare_upstream 127.0.0.1:8082 &#x27;{&quot;draining&quot;:false}&#x27; &gt; restore.json</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p>等待同步后，确认健康节点能再次收到匹配的请求。如果已注销节点，需先带上原标签重新注册。要查看单个网关上的节点状态，可参阅 <a href="https://github.com/apache/shenyu/blob/59c9f004308568f180111f105460e9a140ddfa23/docs/divide-upstream-eligibility.md" target="_blank" rel="noopener noreferrer" class="">Divide 上游节点准入诊断</a>。</p>
+</li>
+</ol>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="32-zookeepernacoseurekaetcd模式">3.2 ZooKeeper/Nacos/Eureka/Etcd模式<a href="#32-zookeepernacoseurekaetcd模式" class="hash-link" aria-label="Direct link to heading" title="Direct link to heading" translate="no">​</a></h3>
 <ul>
 <li class="">ZooKeeper/Nacos/Eureka/Etcd模式下，支持插件级别和选择器级别的服务发现配置。</li>
-<li class="">针对每个  模式下的注册中心属性，以zookeeper为例，用户可以在<code>shenyu-admin</code> --&gt; 基础配置 --&gt; 字典管理 中，搜索字典名称为“zookeeper”，对默认属性对应的字典值进行修改编辑
+<li class="">针对每个模式下的注册中心属性，以zookeeper为例，用户可以在<code>shenyu-admin</code> --&gt; 基础配置 --&gt; 字典管理 中，搜索字典名称为“zookeeper”，对默认属性对应的字典值进行修改编辑
 （<strong>注意</strong>：不可修改字典类型和字典名称）。</li>
 <li class="">这些模式下，网关会动态地从注册中心获取服务实例信息，服务实例的新增、下线、修改等，将会实时显示在 upstream 列表中。</li>
 </ul>

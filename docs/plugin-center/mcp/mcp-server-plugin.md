@@ -4,6 +4,8 @@ keywords: ["mcpServer"]
 description: mcp Server Plugin
 ---
 
+To run a Java tool directly in the gateway, follow the [Agent Gateway quick start](../agent-gateway/quick-start.md).
+
 ## Explanation
 
 The legacy `mcpServer` plugin exposes gateway routes as MCP tools. A selector owns a server and its rules describe the tools. Each call runs through the gateway's proxy chain. For HTTP tools, configure Divide and the HTTP client with a reachable upstream.

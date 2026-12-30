@@ -99,6 +99,10 @@
     "message": "MCP",
     "description": "The label for category 'Mcp' in sidebar 'tutorialSidebar'"
   },
+  "sidebar.tutorialSidebar.category.Agent Gateway": {
+    "message": "智能体网关",
+    "description": "The label for category 'Agent Gateway' in sidebar 'tutorialSidebar'"
+  },
   "sidebar.tutorialSidebar.category.Developer": {
     "message": "开发者文档",
     "description": "The label for category 'Developer' in sidebar 'tutorialSidebar'"

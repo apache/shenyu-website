@@ -72,52 +72,54 @@ docker run -d --name shenyu-admin --network shenyu -p 9095:9095 \
   apache/shenyu-admin:2.7.2
 ```
 
-* 使用 `MySQL` 来存储后台数据, 按照 [指引文档](./deployment-before.md#mysql) 初始化数据库, 将 [mysql-connector.jar](https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar) 拷贝到 `/${your_work_dir}/ext-lib`：
+使用 MySQL、PostgreSQL、Oracle 或 openGauss 时，将 `your_work_dir` 设为宿主机上的绝对路径，把对应数据库的 [JDBC 驱动](./deployment-before.md) JAR 文件放入 `${your_work_dir}/ext-lib`。两种启动方式都会只读挂载该目录。
+
+* 使用 `MySQL` 来存储后台数据, 按照 [指引文档](./deployment-before.md#mysql) 初始化数据库, 将 [mysql-connector.jar](https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar) 拷贝到 `${your_work_dir}/ext-lib`：
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v /${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro -e "SPRING_PROFILES_ACTIVE=mysql" -e "spring.datasource.url=jdbc:mysql://${your_ip_port}/shenyu?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&zeroDateTimeBehavior=convertToNull" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=mysql" -e "spring.datasource.url=jdbc:mysql://${your_ip_port}/shenyu?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&zeroDateTimeBehavior=convertToNull" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 另外一种方式, 从 [配置文件地址](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-admin/src/main/resources/) 中把 `application.yml`、`application-mysql.yml`配置放到`${your_work_dir}/conf` ， 调整`application.yml`中的配置`spring.profiles.active = mysql`，然后执行以下语句：
 
 ```          
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v ${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro -v /${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro" -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 * 使用 `PostgreSql` 来存储后台数据, 按照 [指引文档](./deployment-before.md#postgresql) 初始化数据库, 执行以下语句：
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -e "SPRING_PROFILES_ACTIVE=pg" -e "spring.datasource.url=jdbc:postgresql://${your_ip_port}/shenyu?useUnicode=true&characterEncoding=utf-8&useSSL=false" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=pg" -e "spring.datasource.url=jdbc:postgresql://${your_ip_port}/shenyu?useUnicode=true&characterEncoding=utf-8&useSSL=false" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 另外一种方式, 从 [配置文件地址](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-admin/src/main/resources/) 中把 `application.yml`、`application-pg.yml`配置放到`${your_work_dir}/conf`， 调整`application.yml`中的配置`spring.profiles.active = pg`，然后执行以下语句：
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v ${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro" -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 * 使用 `Oracle` 来存储后台数据, 按照 [指引文档](./deployment-before.md#oracle) 初始化数据库, 执行以下语句：
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -e "SPRING_PROFILES_ACTIVE=oracle" -e "spring.datasource.url=jdbc:oracle:thin:@localhost:1521/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=oracle" -e "spring.datasource.url=jdbc:oracle:thin:@localhost:1521/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 另外一种方式, 从 [配置文件地址](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-admin/src/main/resources/) 中把 `application.yml`、`application-oracle.yml` 配置放到`${your_work_dir}/conf`， 调整`application.yml`中的配置`spring.profiles.active = oracle`，然后执行以下语句：
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v ${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro" -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 * 使用 `OpenGauss` 来存储后台数据, 按照 [指引文档](./deployment-before.md#opengauss) 初始化数据库, 执行以下语句：
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -e "SPRING_PROFILES_ACTIVE=opengauss" -e "spring.datasource.url=jdbc:opengauss://localhost:5432/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=og" -e "spring.datasource.url=jdbc:opengauss://localhost:5432/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 另外一种方式, 从 [配置文件地址](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-admin/src/main/resources/) 中把 `application.yml`、`application-og.yml` 配置放到`${your_work_dir}/conf`， 调整`application.yml`中的配置`spring.profiles.active = og`，然后执行以下语句：
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v ${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro" -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 ### 启动Apache ShenYu Bootstrap
@@ -131,6 +133,7 @@ docker run -d --name shenyu-bootstrap --network shenyu -p 9195:9195 \
   -v "$PWD/overrides:/opt/shenyu-bootstrap/conf-ext:ro" \
   -e SHENYU_SYNC_WEBSOCKET_TOKEN \
   -e SHENYU_SYNC_WEBSOCKET_URLS=ws://shenyu-admin:9095/websocket \
+  -e SHENYU_SYNC_WEBSOCKET_INITIALSYNCREADINESS=true \
   -e BOOT_JVM='-Xms256m -Xmx768m' \
   -e MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED=true \
   apache/shenyu-bootstrap:2.7.2
@@ -138,7 +141,7 @@ docker run -d --name shenyu-bootstrap --network shenyu -p 9195:9195 \
 
 ### 检查健康状态和停止容器
 
-两个镜像的 Docker 健康检查都使用 `/actuator/health`。容器就绪后，检查日志中是否出现 `runtime-check`，并确认探针返回 `UP`。
+两个镜像的 Docker 健康检查都使用 `/actuator/health`。在 Bootstrap 通过 WebSocket 收到首批配置前，该端点就可能返回 `UP`。向 Bootstrap 发送流量前，请单独检查 `/actuator/health/readiness`。确认日志中出现 `runtime-check`，且探针返回 `UP`。
 
 ```sh
 docker logs shenyu-admin 2>&1 | grep runtime-check

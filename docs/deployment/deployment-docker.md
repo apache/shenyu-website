@@ -72,52 +72,54 @@ docker run -d --name shenyu-admin --network shenyu -p 9095:9095 \
   apache/shenyu-admin:2.7.2
 ```
 
-* use `MySQL` to store data, follow the [guide document](./deployment-before.md#mysql) to initialize the database, copy [mysql-connector.jar](https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar) to `/$(your_work_dir)/ext-lib`:
+For MySQL, PostgreSQL, Oracle or openGauss, set `your_work_dir` to an absolute path on the host. Copy the [JDBC driver](./deployment-before.md) JAR for your database into `${your_work_dir}/ext-lib`. Both command variants mount this directory read-only.
+
+* use `MySQL` to store data, follow the [guide document](./deployment-before.md#mysql) to initialize the database, copy [mysql-connector.jar](https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar) to `${your_work_dir}/ext-lib`:
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v /${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro -e "SPRING_PROFILES_ACTIVE=mysql" -e "spring.datasource.url=jdbc:mysql://${your_ip_port}/shenyu?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&zeroDateTimeBehavior=convertToNull" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=mysql" -e "spring.datasource.url=jdbc:mysql://${your_ip_port}/shenyu?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&zeroDateTimeBehavior=convertToNull" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 another way is to put the `application.yml`,`application-mysql.yml` configuration in  $\{your_work_dir}/conf from [Configure address](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-admin/src/main/resources/) , modify the configuration `spring.profiles.active = mysql` in `application.yml`, and then execute the following statement:
 
 ```          
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v ${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro -v /${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro" -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 * use `PostgreSql` to store data, follow the [guide document](./deployment-before.md#postgresql) to initialize the database, execute the following statement:
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -e "SPRING_PROFILES_ACTIVE=pg" -e "spring.datasource.url=jdbc:postgresql://${your_ip_port}/shenyu?useUnicode=true&characterEncoding=utf-8&useSSL=false" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=pg" -e "spring.datasource.url=jdbc:postgresql://${your_ip_port}/shenyu?useUnicode=true&characterEncoding=utf-8&useSSL=false" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 another way is to put the `application.yml`,`application-pg.yml` configuration in $\{your_work_dir}/conf, modify the configuration `spring.profiles.active = pg` in `application.yml`,and then execute the following statement:
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v ${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro" -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 * use `Oracle` to store data, follow the [guide document](./deployment-before.md#oracle) to initialize the database, execute the following statement:
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -e "SPRING_PROFILES_ACTIVE=oracle" -e "spring.datasource.url=jdbc:oracle:thin:@localhost:1521/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=oracle" -e "spring.datasource.url=jdbc:oracle:thin:@localhost:1521/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 another way is to put the `application.yml`,`application-oracle.yml` configuration in $\{your_work_dir}/conf, modify the configuration `spring.profiles.active = oracle` in `application.yml`, and then execute the following statement:
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v ${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro" -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 * use `OpenGauss` to store data, follow the [guide document](./deployment-before.md#opengauss) to initialize the database, execute the following statement:
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -e "SPRING_PROFILES_ACTIVE=og" -e "spring.datasource.url=jdbc:opengauss://localhost:5432/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=og" -e "spring.datasource.url=jdbc:opengauss://localhost:5432/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 another way is to put the `application.yml`,`application-og.yml` configuration in $\{your_work_dir}/conf, modify the configuration `spring.profiles.active = og` in `application.yml`, and then execute the following statement:
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v ${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/conf:/opt/shenyu-admin/conf-ext:ro" -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 ### Start Apache ShenYu Bootstrap
@@ -131,6 +133,7 @@ docker run -d --name shenyu-bootstrap --network shenyu -p 9195:9195 \
   -v "$PWD/overrides:/opt/shenyu-bootstrap/conf-ext:ro" \
   -e SHENYU_SYNC_WEBSOCKET_TOKEN \
   -e SHENYU_SYNC_WEBSOCKET_URLS=ws://shenyu-admin:9095/websocket \
+  -e SHENYU_SYNC_WEBSOCKET_INITIALSYNCREADINESS=true \
   -e BOOT_JVM='-Xms256m -Xmx768m' \
   -e MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED=true \
   apache/shenyu-bootstrap:2.7.2
@@ -138,7 +141,7 @@ docker run -d --name shenyu-bootstrap --network shenyu -p 9195:9195 \
 
 ### Check health and stop the containers
 
-Both Docker health checks use `/actuator/health`. Once both containers are healthy, look for `runtime-check` in the logs and `UP` in the probe responses.
+Both Docker health checks use `/actuator/health`, which can report `UP` before Bootstrap receives its initial configuration over WebSocket. Check `/actuator/health/readiness` separately before sending traffic to Bootstrap. Look for `runtime-check` in the logs and `UP` in the probe responses.
 
 ```sh
 docker logs shenyu-admin 2>&1 | grep runtime-check

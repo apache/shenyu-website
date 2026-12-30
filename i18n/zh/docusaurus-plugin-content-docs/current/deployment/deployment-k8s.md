@@ -27,7 +27,9 @@ Admin 和 Bootstrap 默认将日志写到标准输出，都以 `10001:10001` 运
 
 示例中的邮件主机和用户名用于初始化 Admin 的邮件发送器。启用邮件告警前，请填写实际的 SMTP 配置。
 
-Kubernetes 使用下方探针检查服务状态。Admin 的健康检查包含数据库，Bootstrap 分别启用就绪和存活探针。为处理 `SIGTERM`，Admin 至少预留 60 秒，Bootstrap 至少预留 30 秒。
+两个服务的启动探针和存活探针都访问 `/actuator/health/liveness`。Admin 的就绪探针访问 `/actuator/health`。数据库故障时，Kubernetes 会暂停向该 Pod 转发流量，Pod 仍可继续运行。Bootstrap 通过 WebSocket 首次收到配置前，`/actuator/health/readiness` 返回 HTTP 503。
+
+为处理 `SIGTERM`，Admin 至少预留 60 秒，Bootstrap 至少预留 30 秒。
 
 > 目录
 >
@@ -88,6 +90,10 @@ data:
         pathmatch:
           matching-strategy: ant_path_matcher
     management:
+      endpoint:
+        health:
+          probes:
+            enabled: true
       health:
         mail:
           enabled: false
@@ -131,6 +137,7 @@ data:
           - /websocket
           - /error
           - /actuator/health
+          - /actuator/health/liveness
           - /swagger-ui.html
           - /webjars/**
           - /swagger-resources/**
@@ -275,6 +282,7 @@ data:
         maxSize : 10
       sync:
         websocket:
+          initial-sync-readiness: true
           urls: ws://shenyu-admin-svc.shenyu.svc.cluster.local:9095/websocket
           allowOrigin: ws://shenyu-bootstrap-svc.shenyu.svc.cluster.local:9195
       exclude:
@@ -409,7 +417,7 @@ spec:
             drop: ["ALL"]
         startupProbe:
           httpGet:
-            path: /actuator/health
+            path: /actuator/health/liveness
             port: 9095
           periodSeconds: 5
           failureThreshold: 36
@@ -420,7 +428,7 @@ spec:
           periodSeconds: 5
         livenessProbe:
           httpGet:
-            path: /actuator/health
+            path: /actuator/health/liveness
             port: 9095
           periodSeconds: 10
         ports:
@@ -521,7 +529,7 @@ spec:
             drop: ["ALL"]
         startupProbe:
           httpGet:
-            path: /actuator/health/readiness
+            path: /actuator/health/liveness
             port: 9195
           periodSeconds: 5
           failureThreshold: 24
@@ -593,6 +601,10 @@ data:
         pathmatch:
           matching-strategy: ant_path_matcher
     management:
+      endpoint:
+        health:
+          probes:
+            enabled: true
       health:
         mail:
           enabled: false
@@ -636,6 +648,7 @@ data:
           - /websocket
           - /error
           - /actuator/health
+          - /actuator/health/liveness
           - /swagger-ui.html
           - /webjars/**
           - /swagger-resources/**
@@ -780,6 +793,7 @@ data:
         maxSize : 10
       sync:
         websocket:
+          initial-sync-readiness: true
           urls: ws://shenyu-admin-svc.shenyu.svc.cluster.local:9095/websocket
           allowOrigin: ws://shenyu-bootstrap-svc.shenyu.svc.cluster.local:9195
       exclude:
@@ -934,7 +948,7 @@ spec:
             drop: ["ALL"]
         startupProbe:
           httpGet:
-            path: /actuator/health
+            path: /actuator/health/liveness
             port: 9095
           periodSeconds: 5
           failureThreshold: 36
@@ -945,7 +959,7 @@ spec:
           periodSeconds: 5
         livenessProbe:
           httpGet:
-            path: /actuator/health
+            path: /actuator/health/liveness
             port: 9095
           periodSeconds: 10
         ports:
@@ -1049,7 +1063,7 @@ spec:
             drop: ["ALL"]
         startupProbe:
           httpGet:
-            path: /actuator/health/readiness
+            path: /actuator/health/liveness
             port: 9195
           periodSeconds: 5
           failureThreshold: 24

@@ -74,6 +74,8 @@ docker run -d --name shenyu-admin --network shenyu -p 9095:9095 \
 
 使用 MySQL、PostgreSQL、Oracle 或 openGauss 时，将 `your_work_dir` 设为宿主机上的绝对路径，把对应数据库的 [JDBC 驱动](./deployment-before.md) JAR 文件放入 `${your_work_dir}/ext-lib`。两种启动方式都会只读挂载该目录。
 
+将 `your_ip_port` 设为 Admin 容器可访问的数据库主机名和端口。如果数据库容器也接入了 `shenyu` 网络，可使用其容器名和内部端口，例如 `oracle:1521` 或 `opengauss:5432`。`localhost` 指向 Admin 容器自身。如果挂载 `application-*.yml`，请在 `spring.datasource.url` 中使用相同的主机名和端口。
+
 * 使用 `MySQL` 来存储后台数据, 按照 [指引文档](./deployment-before.md#mysql) 初始化数据库, 将 [mysql-connector.jar](https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.3.0/mysql-connector-j-8.3.0.jar) 拷贝到 `${your_work_dir}/ext-lib`：
 
 ```
@@ -101,7 +103,7 @@ docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-
 * 使用 `Oracle` 来存储后台数据, 按照 [指引文档](./deployment-before.md#oracle) 初始化数据库, 执行以下语句：
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=oracle" -e "spring.datasource.url=jdbc:oracle:thin:@localhost:1521/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=oracle" -e "spring.datasource.url=jdbc:oracle:thin:@${your_ip_port}/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 另外一种方式, 从 [配置文件地址](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-admin/src/main/resources/) 中把 `application.yml`、`application-oracle.yml` 配置放到`${your_work_dir}/conf`， 调整`application.yml`中的配置`spring.profiles.active = oracle`，然后执行以下语句：
@@ -113,7 +115,7 @@ docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-
 * 使用 `OpenGauss` 来存储后台数据, 按照 [指引文档](./deployment-before.md#opengauss) 初始化数据库, 执行以下语句：
 
 ```
-docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=og" -e "spring.datasource.url=jdbc:opengauss://localhost:5432/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
+docker run -e SHENYU_JWT_SECRETKEY -e SHENYU_SYNC_WEBSOCKET_TOKEN --name shenyu-admin -v "${your_work_dir}/ext-lib:/opt/shenyu-admin/ext-lib:ro" -e "SPRING_PROFILES_ACTIVE=og" -e "spring.datasource.url=jdbc:opengauss://${your_ip_port}/shenyu" -e "spring.datasource.username=${your_username}" -e "spring.datasource.password=${your_password}" -d -p 9095:9095 --net shenyu apache/shenyu-admin:2.7.2
 ```
 
 另外一种方式, 从 [配置文件地址](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-admin/src/main/resources/) 中把 `application.yml`、`application-og.yml` 配置放到`${your_work_dir}/conf`， 调整`application.yml`中的配置`spring.profiles.active = og`，然后执行以下语句：

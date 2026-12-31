@@ -415,6 +415,37 @@ Netty HttpClient 代理的相关配置
 
 
 
+##### shenyu.plugins.ai.proxy（2.7.2） {#ai-proxy}
+
+AI Proxy starter 从网关的 `application.yml` 读取 `shenyu.plugins.ai.proxy.transport` 和 `shenyu.plugins.ai.proxy.retry`，两者均独立于 `shenyu.httpclient`。以下是[传输超时](../../plugin-center/ai/ai-proxy.md#transport)和[重试与回退](../../plugin-center/ai/ai-proxy.md#retry)的默认配置。
+
+```yaml
+shenyu:
+  plugins:
+    ai:
+      proxy:
+        transport:
+          connect-timeout: 30s
+          response-header-timeout: 30s
+          streaming-idle-timeout: 60s
+          total-stream-duration: 10m
+          max-response-bytes: 0
+        retry:
+          max-retries: 3
+          streaming-max-retries: 1
+          initial-backoff: 1s
+          max-backoff: 30s
+          jitter-fraction: 0.2
+          max-retry-after: 60s
+          request-deadline: 5m
+          replay:
+            response-status: CONSERVATIVE
+            definite-transport: CONSERVATIVE
+            ambiguous-transport: CONSERVATIVE
+```
+
+如需禁止某个操作的回放，可在 `replay` 下添加 `operations: {chat-completion: NEVER}` 或 `operations: {response: NEVER}`。请根据[上游协议](../../plugin-center/ai/ai-proxy.md#protocol-selection)选择操作。
+
 ##### 过滤器相关配置
 
 - `shenyu.file` 配置

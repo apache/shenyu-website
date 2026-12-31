@@ -15,31 +15,116 @@ The release notes also describe unresolved dependency advisories and the affecte
 
 ## Database migration and upgrade order
 
-Fresh installations use the [v2.7.2 initialization scripts](https://github.com/apache/shenyu/tree/v2.7.2/db/init). Existing installations need migrations; initialization scripts do not upgrade an existing schema.
+For a new installation, use the [v2.7.2 initialization scripts](https://github.com/apache/shenyu/tree/v2.7.2/db/init). Some scripts recreate tables. `CREATE TABLE IF NOT EXISTS` leaves an existing table's definition intact. The default in-memory H2 database is disposable.
 
-1. Stop all Admin writers and back up the database, configuration, and existing binaries. Keep gateway configuration synchronized before stopping Admin.
-2. For an existing 2.7.1 MySQL, PostgreSQL, Oracle, openGauss, or OceanBase database, apply the matching `2.7.1-upgrade-2.7.2-<dialect>.sql` from the [release upgrade directory](https://github.com/apache/shenyu/tree/v2.7.2/db/upgrade). This includes data-permission deduplication and durable instance heartbeat timestamps. Earlier releases must apply their intervening migrations first.
-3. **The v2.7.2 release also requires the scripts named `2.7.2-upgrade-2.7.3-<dialect>.sql`.** Despite their filenames and older headings in the upstream upgrade guide, these scripts are included in this release and its release notes require them. Review and run the complete script for your dialect once. It includes the `loged` column rename, instance identity uniqueness, API-debug header storage changes, and additional release schema changes. Do not skip it based on the filename, or rerun it blindly.
-4. Upgrade all Bootstrap instances before, or together with, Admin. A new Admin emits `logged`, which older Bootstrap instances do not understand. Keep Admin stopped until the schema migration and compatible Bootstrap deployment are complete.
-5. Start Admin with the required JWT signing key, verify login and configuration synchronization, then test representative routes and plugins before restoring normal configuration writes.
+For an existing database, rehearse the following steps on a restored copy first.
 
-The MySQL column-rename statements use MySQL 8.0 syntax. For MySQL 5.7, review the equivalent `CHANGE COLUMN` statements against the existing column definitions. Instance identity uniqueness also requires a modern InnoDB index format; do not substitute truncated prefix indexes. See the [release database upgrade guide](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/upgrade-guide.md) for deduplication rules and dialect-specific requirements.
+1. Verify that every gateway has the current configuration. Freeze changes, stop **all Admin instances and other database writers**, then back up the schema and data, including `data_permission`, `instance_info`, `mock_request_record` and `dashboard_user`. Save the matching Admin, Bootstrap and API client packages, configuration and signing key. Record the [pre-migration checks](#database-checks).
+2. Keep Admin stopped. Apply each required script for your database **in full, once**, stopping on the first error. Check the result of each script. Confirm the final script also created `registration_fencing_target` and `dashboard_user.token_version` before starting Admin.
+3. Update API clients to read `logged` before switching them to the new Admin. Upgrade **every Bootstrap instance before or together with Admin**. Older gateways cannot read `logged` from the new Admin, even though the REST API still accepts `loged` in requests.
+4. Start Admin with the [signing key](./deployment-before.md#admin-signing-key). Keep normal writes paused until the [rollout checks](#verify-and-roll-back) pass.
+
+### Choose the scripts for your starting schema
+
+The [v2.7.2 release notes](https://github.com/apache/shenyu/blob/v2.7.2/RELEASE-NOTES.md) require the final script **even though its filename ends in `2.7.3-<dialect>.sql`**. Check the migration history and schema against the [release database guide](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/upgrade-guide.md).
+
+* **2.7.1** — run the first script, then the final script. For older databases, first apply the [intervening migrations](https://github.com/apache/shenyu/tree/v2.7.2/db/upgrade) in order through 2.7.1. Persistent H2 has separate prerequisites below.
+* **2.7.2 with only the first script completed** — confirm `instance_info.last_heart_beat_time` exists and `selector` and `rule` still have `loged`. Run only the final script.
+* **Fresh or fully migrated 2.7.2** — verify the schema and skip both scripts. If the history is unclear or a script ran partially, stop and reconcile with the backup before proceeding.
+
+| Database | First script | Final script |
+| --- | --- | --- |
+| MySQL | [2.7.1-upgrade-2.7.2-mysql.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.1-upgrade-2.7.2-mysql.sql) | [2.7.2-upgrade-2.7.3-mysql.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.2-upgrade-2.7.3-mysql.sql) |
+| PostgreSQL | [2.7.1-upgrade-2.7.2-pg.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.1-upgrade-2.7.2-pg.sql) | [2.7.2-upgrade-2.7.3-pg.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.2-upgrade-2.7.3-pg.sql) |
+| Oracle | [2.7.1-upgrade-2.7.2-oracle.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.1-upgrade-2.7.2-oracle.sql) | [2.7.2-upgrade-2.7.3-oracle.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.2-upgrade-2.7.3-oracle.sql) |
+| openGauss | [2.7.1-upgrade-2.7.2-og.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.1-upgrade-2.7.2-og.sql) | [2.7.2-upgrade-2.7.3-og.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.2-upgrade-2.7.3-og.sql) |
+| OceanBase (MySQL mode) | [2.7.1-upgrade-2.7.2-ob.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.1-upgrade-2.7.2-ob.sql) | [2.7.2-upgrade-2.7.3-ob.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.2-upgrade-2.7.3-ob.sql) |
+| H2 | [Prepare the import](#persistent-h2-databases) | [2.7.2-upgrade-2.7.3-h2.sql](https://github.com/apache/shenyu/blob/v2.7.2/db/upgrade/2.7.2-upgrade-2.7.3-h2.sql) |
+
+**MySQL** requires 8.0 for `RENAME COLUMN`. On 5.7, replace both renames in a reviewed copy with `ALTER TABLE selector CHANGE COLUMN loged logged <full definition>` and the equivalent for `rule`. Copy each definition from `SHOW CREATE TABLE`, including nullability, defaults and comments. Before running either script, check that InnoDB supports the full identity key (up to 1,736 bytes with `utf8mb4`). For a legacy 767-byte limit, enable large prefixes with `DYNAMIC` row format or upgrade. Prefix indexes can merge distinct identities.
 
 ### Persistent H2 databases
 
-The H2 driver changes from `1.4.200` to `2.3.232`. Do not open an old persistent database file directly with the new driver.
+1. Back up the closed database file. Use H2 `1.4.200` to export it with `SCRIPT TO 'backup.sql'`.
+2. Create a separate H2 `2.3.232` database in `MODE=MySQL` and run `RUNSCRIPT FROM 'backup.sql' FROM_1X`. See the [H2 migration guide](https://www.h2database.com/html/migration-to-v2.html). Keep the original file for the old driver.
+3. For pre-2.7.2 schemas, add `instance_info.last_heart_beat_time BIGINT DEFAULT 0 NOT NULL` if missing. There is no first H2 script. Compare the import with the [release H2 schema](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-admin/src/main/resources/sql-script/h2/schema.sql) and reconcile earlier changes, including grant uniqueness and `app_auth_request`.
+4. Run the final H2 script once on the prepared import and verify it before switching Admin to the new file.
 
-1. Stop Admin writers and back up the original database.
-2. Export the database with `SCRIPT` using H2 1.4.200.
-3. Import into a fresh H2 2.3.232 database with `RUNSCRIPT FROM 'backup.sql' FROM_1X`, following the [H2 migration guide](https://www.h2database.com/html/migration-to-v2.html).
-4. Apply the release schema changes to the imported database. For databases predating 2.7.2, add `instance_info.last_heart_beat_time BIGINT DEFAULT 0 NOT NULL` before applying the release's `2.7.2-upgrade-2.7.3-h2.sql`; review the other intervening schema changes against the release initialization schema.
-5. Verify the migrated data and schema before pointing Admin at the new database.
+### Database checks {#database-checks}
 
-The default in-memory H2 database has no persistent file to migrate. Rollback requires the previous Admin binaries and the original database backup together; do not point old binaries at the migrated database.
+Run these queries before and after migration. The first two should return no rows after migration. Compare the header row count and maximum length on the same engine, then check representative values against the backup.
+
+```sql
+SELECT user_id, data_type, data_id, COUNT(*)
+FROM data_permission
+GROUP BY user_id, data_type, data_id HAVING COUNT(*) > 1;
+
+SELECT namespace_id, instance_ip, instance_port, instance_type, COUNT(*)
+FROM instance_info
+GROUP BY namespace_id, instance_ip, instance_port, instance_type HAVING COUNT(*) > 1;
+
+SELECT COUNT(*), MAX(LENGTH(header)) FROM mock_request_record;
+```
+
+* The first script keeps the smallest `id` per grant and creates `idx_data_permission_user_type`. Existing heartbeats start at `0`.
+* The final script keeps the complete `instance_info` row with the greatest `last_heart_beat_time`, breaking ties by greatest `date_updated`, `date_created`, then `id`. Check the surviving IDs against the backup. Different namespaces remain distinct.
+* Existing API-debug headers move from `VARCHAR(1024)` to `TEXT` on MySQL, OceanBase, PostgreSQL and openGauss, or `CLOB` on Oracle and H2. Oracle copies `VARCHAR2` values into a new CLOB before replacing the column. On MySQL and OceanBase, custom writers must supply `header` and respect the 65,535-byte `TEXT` limit.
+
+Use the catalog queries for your database. Expect `logged` in both `selector` and `rule`, no `loged`, and the header type above. Check that `uk_instance_info_identity` covers all four columns in the order shown in the second `GROUP BY` and enforces uniqueness on their full values.
+
+**MySQL and OceanBase (MySQL mode)** — look for `Non_unique = 0` and `Sub_part = NULL` on all four rows.
+
+```sql
+SHOW COLUMNS FROM selector LIKE 'log%';
+SHOW COLUMNS FROM rule LIKE 'log%';
+SHOW COLUMNS FROM mock_request_record LIKE 'header';
+SHOW INDEX FROM instance_info WHERE Key_name = 'uk_instance_info_identity';
+```
+
+**PostgreSQL and openGauss** — check for `CREATE UNIQUE INDEX` in `indexdef`.
+
+```sql
+SELECT table_name, column_name, data_type
+FROM information_schema.columns
+WHERE LOWER(table_schema) = 'public'
+  AND ((LOWER(table_name) IN ('selector', 'rule') AND LOWER(column_name) IN ('loged', 'logged'))
+    OR (LOWER(table_name) = 'mock_request_record' AND LOWER(column_name) = 'header'));
+```
+
+```sql
+SELECT indexdef FROM pg_indexes
+WHERE schemaname = 'public' AND tablename = 'instance_info'
+  AND indexname = 'uk_instance_info_identity';
+```
+
+**H2** — run the `information_schema.columns` query above for the default `PUBLIC` schema. H2 reports CLOB as `CHARACTER LARGE OBJECT`. A fresh database may append a suffix to the unique constraint's index name.
+
+```sql
+SELECT index_name, column_name, ordinal_position
+FROM information_schema.index_columns
+WHERE LOWER(table_schema) = 'public' AND LOWER(table_name) = 'instance_info'
+  AND is_unique
+ORDER BY index_name, ordinal_position;
+```
+
+**Oracle** — connect as the table owner and check for `UNIQUE` on all four rows.
+
+```sql
+SELECT table_name, column_name, data_type FROM user_tab_columns
+WHERE (table_name IN ('SELECTOR', 'RULE') AND column_name IN ('LOGED', 'LOGGED'))
+   OR (table_name = 'MOCK_REQUEST_RECORD' AND column_name = 'HEADER');
+
+SELECT i.uniqueness, c.column_name, c.column_position
+FROM user_indexes i JOIN user_ind_columns c ON c.index_name = i.index_name
+WHERE i.table_name = 'INSTANCE_INFO' AND i.index_name = 'UK_INSTANCE_INFO_IDENTITY'
+ORDER BY c.column_position;
+```
 
 ## Admin authentication and API clients
 
 Set `shenyu.jwt.secret-key` explicitly, or supply `SHENYU_JWT_SECRETKEY`. Admin refuses to start with a blank key or the old public/default keys. All Admin instances must use the same signing key. Upgrade and rollback invalidate existing login sessions, so users must log in again. See [Admin configuration](../user-guide/property-config/admin-property-config.md#shenyujwt-config).
+
+When a user signs in with a local account, Admin [upgrades legacy SHA-512 password hashes to bcrypt](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-admin/src/main/java/org/apache/shenyu/admin/service/impl/DashboardUserServiceImpl.java#L477-L488). The 2.7.1 Admin expects the old format. Restore the account data together with the old Admin.
 
 The `selector` and `rule` database columns, Admin REST DTOs/VOs, and gateway `RuleData` use `logged` instead of `loged`. During the compatibility window, Admin still accepts the old REST request field through an alias, but responses use `logged`; update clients that read the response field. Stored rate-limiter handle JSON still accepts the old spelling. Admin disables Shiro RememberMe; custom security-manager integrations must preserve that behavior unless they independently migrate to a fixed implementation.
 
@@ -88,4 +173,9 @@ Check the [2.7.2 plugin and provider matrix](./plugin-ownership-migration.md) be
 
 Verify Admin login, selector/rule updates reaching every gateway, representative HTTP/RPC routes, stream behavior, registry discovery, and enabled AI plugins. Compare errors, latency, connection-pool saturation, and token usage with the pre-upgrade behavior.
 
-If verification fails, stop writes and restore the previous binaries, configuration, and matching database backup as one rollback. Changes written after the backup need a separate recovery plan. Log in again after rollback. Keep 2.7.1 documentation available for the old deployment; do not rewrite historical examples to 2.7.2.
+If a check fails, freeze writes and stop all Admin instances. If writes have resumed, capture the current state before restoring. Restoring the backup discards all subsequent writes, including rule edits, password changes and token revocations. Reconcile these changes before reopening access.
+
+* **Before any database change** — if the schema and data still match the backup, revert any deployed components and configuration to their previous versions.
+* **After any migration step, including a partial failure** — restore the pre-upgrade schema and data (the original file for persistent H2). Reversing a rename cannot recover deleted rows. Restore the matching Admin, Bootstrap, API clients, configuration and signing key together.
+
+Verify the original columns and data against the pre-migration checks. Restart the matching gateways and Admin, [log in again](#admin-authentication-and-api-clients), then recheck synchronization and routes before allowing writes.

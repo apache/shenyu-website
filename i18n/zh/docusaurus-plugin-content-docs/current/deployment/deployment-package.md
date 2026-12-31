@@ -7,8 +7,7 @@ description: 二进制包部署
 
 本文介绍使用二进制包部署 `Apache ShenYu` 网关。
 
-> 在阅读本文档前，你需要先阅读[部署先决条件](./deployment-before.md)文档来完成部署 `shenyu` 前的环境准备工作。
-
+> 请先完成[部署先决条件](./deployment-before.md)中的准备工作。已有部署请在替换二进制包前按[升级到 2.7.2](./upgrade-2.7.2.md)操作。下文的数据库初始化步骤仅适用于全新安装。
 
 ### 启动 Apache ShenYu Admin
 

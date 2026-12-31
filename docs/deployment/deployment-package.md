@@ -7,7 +7,7 @@ description: Binary Packages Deployment
 
 This article introduces the deployment of the `Apache ShenYu` gateway using the binary packages.
 
-> Before you read this document, you need to complete some preparations before deploying ShenYu according to the [Deployment Prerequisites document](./deployment-before.md).
+> Complete the [deployment prerequisites](./deployment-before.md). For an existing installation, follow [Upgrade to 2.7.2](./upgrade-2.7.2.md) before replacing packages. The database initialization steps below are for new installations only.
 
 ### Start Apache ShenYu Admin
 

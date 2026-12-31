@@ -408,6 +408,37 @@ Gateway routing can support routing to http and https back-end services at the s
 | closeNotifyReadTimeout   |   int   |    0    |    No    | SSL close_notify read timeout. Default to 0 ms.              |
 | defaultConfigurationType | String  |   TCP   |    No    | The default ssl configuration type. Defaults to TCP.<br />- H2: SslProvider will be set depending on OpenSsl.isAlpnSupported(), SslProvider.HTTP2_CIPHERS, ALPN support, HTTP/1.1 and HTTP/2 support.<br />- TCP: [`SslProvider`](https://netty.io/4.1/api/io/netty/handler/ssl/SslProvider.html?is-external=true) will be set depending on `OpenSsl.isAvailable()`.<br />- NONE: There will be no default configuration. |
 
+##### shenyu.plugins.ai.proxy (2.7.2) {#ai-proxy}
+
+The AI Proxy starter reads `shenyu.plugins.ai.proxy.transport` and `shenyu.plugins.ai.proxy.retry` from the gateway’s `application.yml`. These settings are independent of `shenyu.httpclient`. The following defaults control [transport timeouts](../../plugin-center/ai/ai-proxy.md#transport) and [retries and fallback](../../plugin-center/ai/ai-proxy.md#retry).
+
+```yaml
+shenyu:
+  plugins:
+    ai:
+      proxy:
+        transport:
+          connect-timeout: 30s
+          response-header-timeout: 30s
+          streaming-idle-timeout: 60s
+          total-stream-duration: 10m
+          max-response-bytes: 0
+        retry:
+          max-retries: 3
+          streaming-max-retries: 1
+          initial-backoff: 1s
+          max-backoff: 30s
+          jitter-fraction: 0.2
+          max-retry-after: 60s
+          request-deadline: 5m
+          replay:
+            response-status: CONSERVATIVE
+            definite-transport: CONSERVATIVE
+            ambiguous-transport: CONSERVATIVE
+```
+
+To disable replay for an operation, add `operations: {chat-completion: NEVER}` or `operations: {response: NEVER}` under `replay`. Choose the operation using the [upstream protocol](../../plugin-center/ai/ai-proxy.md#protocol-selection).
+
 ##### Filter Configuration
 
 - `shenyu.file` config

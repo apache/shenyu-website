@@ -11,7 +11,7 @@ module.exports = {
   baseUrl: "/",
   onBrokenLinks: "warn",
   favicon: "img/favicon.svg",
-  scripts: [{ src: '/js/error-suppression.js', async: false, defer: false }],
+  scripts: [{ src: "/js/error-suppression.js", defer: true }],
   markdown: {
     hooks: {
       onBrokenMarkdownLinks: "warn",

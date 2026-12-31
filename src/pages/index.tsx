@@ -93,7 +93,7 @@ function AdminGallery({copy}: {copy: ReturnType<typeof getHomepageContent>}) {
     if (event.key === 'ArrowRight') { event.preventDefault(); swiper.current?.slideNext(); }
   }}>
     <Swiper className={styles.adminSwiper} modules={[A11y]} loop grabCursor resizeObserver={false} onSwiper={instance => {swiper.current = instance;}} onSlideChange={instance => setActive(instance.realIndex)} a11y={{slideLabelMessage: '{{index}} / {{slidesLength}}'}}>
-      {screenshots.map(number => <SwiperSlide key={number}><img src={`${imageBase}2_${number}.jpg`} alt={`${copy.adminAlt} (${number} / ${screenshots.length})`} loading="lazy" width="1920" height="1023" /></SwiperSlide>)}
+      {screenshots.map(number => <SwiperSlide key={number}><img src={`${imageBase}2_${number}.webp`} alt={`${copy.adminAlt} (${number} / ${screenshots.length})`} loading="lazy" width="1920" height="1023" /></SwiperSlide>)}
     </Swiper>
     <figcaption><span className={styles.statusDot} /><span>{copy.adminCaption}</span><span className={styles.adminCount} aria-live="polite" aria-atomic="true">{active + 1} / {screenshots.length}</span></figcaption>
     <div className={styles.adminControls}>

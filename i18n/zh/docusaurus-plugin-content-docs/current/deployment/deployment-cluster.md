@@ -30,7 +30,19 @@ shenyu:
     event-secret: ${SHENYU_CLUSTER_EVENT_SECRET}
 ```
 
-通过 HTTPS（已启用 TLS 的节点配置 `shenyu.cluster.schema: https`）或可信的 TLS 服务网格保护事件传输。在隔离环境中，修改一条测试规则并确认其他 Admin 收到更新。节点间通过 `X-Shenyu-Cluster-Event-Secret` 请求头向 `/cluster/data-change-event` 转发事件。集群模式未启用、密钥缺失或不匹配时，接收端返回 HTTP 403。检查节点配置、凭证版本和代理转发，切勿记录请求头内容。
+通过 HTTPS（已启用 TLS 的节点配置 `shenyu.cluster.schema: https`）或可信的 TLS 服务网格保护事件传输。
+
+#### 验证集群事件转发
+
+只看规则更新成功，无法判断集群事件密钥是否匹配。默认情况下，`ClusterForwardFilter` 会把 `/rule/**` 下的写请求（例如 `POST /rule/batchEnabled`）转发给主节点。主节点在本机生成事件，所以即使两台 Admin 使用不同的事件密钥，规则也能更新成功。
+
+在隔离的测试集群中确认当前主节点。使用有权查看和同步插件的账号登录，将下面两个请求直接发给同一台非主节点。保留默认转发规则，选择一个没有选择器的测试插件。
+
+1. 调用 `GET /namespace-plugin?namespaceId=<namespaceId>&currentPage=1&pageSize=10`。在 `data.dataList` 中找到测试插件，取命名空间与插件关联记录的 `id`。注意与 `pluginId` 区分。
+2. 用这个 ID 调用 `PUT /namespace-plugin/syncPluginData?id=<id>`。非主节点在本机生成 `PLUGIN` / `UPDATE` 事件，再通过 `POST /cluster/data-change-event` 将事件发给主节点。Admin 会自动带上 `X-Shenyu-Cluster-Event-Secret` 请求头。
+3. 在发送端日志中找到 `outcome=delivered`，再确认主节点访问日志中对应的 POST 返回 HTTP 2xx。即使事件转发失败，最初的 PUT 也可能返回 HTTP 200。
+
+发送端未配置密钥时不会发出请求。接收端未开启集群模式、事件凭证缺失或不匹配时，接收端返回 HTTP 403。检查集群模式、密钥版本和代理转发，切勿记录请求头内容或事件载荷。
 
 ### 启动 Apache ShenYu Admin
 

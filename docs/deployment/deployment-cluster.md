@@ -30,7 +30,19 @@ shenyu:
     event-secret: ${SHENYU_CLUSTER_EVENT_SECRET}
 ```
 
-Protect event traffic with HTTPS (`shenyu.cluster.schema: https` on TLS-enabled nodes) or a trusted TLS mesh. Change a test rule in an isolated cluster and confirm that the peer receives the update. Admin sends `X-Shenyu-Cluster-Event-Secret` to `/cluster/data-change-event`. The receiver returns HTTP 403 if clustering is disabled or the credential is missing or mismatched. Check the mode, secret versions and proxy forwarding without logging header values.
+Protect event traffic with HTTPS (`shenyu.cluster.schema: https` on TLS-enabled nodes) or a trusted TLS mesh.
+
+#### Verify event forwarding
+
+A successful rule update alone cannot verify the event secret. By default, `ClusterForwardFilter` forwards write requests such as `POST /rule/batchEnabled` under `/rule/**` to the master. The master creates the event locally, so the update can succeed even with different event secrets.
+
+In an isolated test cluster, identify the current master and send both requests directly to a non-master Admin. Sign in with permission to view and sync plugins. Use the default forwarding rules and a test plugin without selectors.
+
+1. Call `GET /namespace-plugin?namespaceId=<namespaceId>&currentPage=1&pageSize=10`. Find the test plugin in `data.dataList` and copy the namespace association's `id` (distinct from `pluginId`).
+2. Call `PUT /namespace-plugin/syncPluginData?id=<id>` with that ID. This creates a `PLUGIN` / `UPDATE` event on the non-master. The Admin sends it to the master via `POST /cluster/data-change-event` with the `X-Shenyu-Cluster-Event-Secret` header.
+3. Match `outcome=delivered` in the sending Admin's log to an HTTP 2xx response in the master's access log for that POST. The original PUT can return HTTP 200 even when forwarding fails.
+
+A missing sender secret prevents forwarding. If clustering is disabled on the receiver or the event credential is missing or mismatched, the receiver returns HTTP 403. Check the cluster mode, secret versions and proxy forwarding without recording header values or event payloads.
 
 ### Start Apache ShenYu Admin
 

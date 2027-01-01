@@ -5,6 +5,8 @@ description: Kubernetes 控制器配置
 
 本篇介绍 Kubernetes 控制器配置。
 
+各协议如何使用权重、预热和活跃计数，请参阅[负载均衡算法选择指南](../../plugin-center/proxy/load-balancing.md)。
+
 ## 开启 HTTPS
 
 开启 HTTPS 需要在网关的 `application.yml` 文件中进行 `sni协议` 的相关配置：

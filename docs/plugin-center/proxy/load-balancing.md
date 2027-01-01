@@ -3,7 +3,7 @@ title: Choosing a load balancer
 description: How ShenYu 2.7.2 selects upstreams and tracks active work across protocols.
 ---
 
-Use this guide for [ShenYu 2.7.2](https://github.com/apache/shenyu/blob/v2.7.2/RELEASE-NOTES.md). It does not describe earlier releases. Start with the call path below. An algorithm can use past requests only when the caller retains the upstream objects and reports the work.
+Use this guide for [ShenYu 2.7.2](https://github.com/apache/shenyu/blob/v2.7.2/RELEASE-NOTES.md). It does not describe earlier releases. Start with the call path below. To compare active requests or response times across calls, the caller must retain the upstream objects and update their counters or timing samples.
 
 ## Choose a strategy
 
@@ -21,6 +21,12 @@ The [registry](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-loadbalancer/
 [Warm-up](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-loadbalancer/src/main/java/org/apache/shenyu/loadbalancer/spi/AbstractLoadBalancer.java) affects the weighted choices above. For an enabled node with positive weight and timestamp, while its age is positive and below `warmup` (milliseconds), scale the weight by age divided by `warmup`. Round down and clamp between one and the configured weight. Outside that interval use the configured weight. A disabled node has effective weight zero. With a single eligible node there is no competition.
 
 For example, with weights 1 and 3 after warm-up, two new nodes with no timing samples split traffic roughly 1 to 3 under `shortestResponse`. Even a busy node scores zero until it has a sample. At equal active counts, averages of 10 ms and 100 ms favor the first node. `leastActive` ignores those averages.
+
+## How the Java SDK and Feign choose a gateway
+
+Both discovery clients rebuild the candidates for each call. With `hash`, neither supplies a hash key or overrides the default [`LoadBalanceData.ip`](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-loadbalancer/src/main/java/org/apache/shenyu/loadbalancer/entity/LoadBalanceData.java) of `127.0.0.1`. Changing a request header leaves the hash input unchanged. As long as the hash ring stays the same, every call goes to the same gateway.
+
+The default `roundRobin` keeps its own rotation state by upstream identity within a group keyed by the first candidate's URL. With a stable candidate list, rebuilding the objects preserves the rotation. Two equally weighted gateways take turns.
 
 ## What each caller measures
 

@@ -3,7 +3,7 @@ title: 如何选择负载均衡算法
 description: ShenYu 2.7.2 各协议如何选择上游，以及网关在什么时机统计活跃请求。
 ---
 
-本文仅适用于 [ShenYu 2.7.2](https://github.com/apache/shenyu/blob/v2.7.2/RELEASE-NOTES.md)。选算法前，先看下表中请求走的是哪条链路。只有调用方保留上游对象并回写统计结果，下一次选择才能用到历史数据。
+本文仅适用于 [ShenYu 2.7.2](https://github.com/apache/shenyu/blob/v2.7.2/RELEASE-NOTES.md)。选算法前，先看下表中请求走的是哪条链路。要在多次请求之间比较活跃请求数或响应耗时，调用方需要保留上游对象，并更新计数或耗时样本。
 
 ## 选择算法
 
@@ -21,6 +21,12 @@ description: ShenYu 2.7.2 各协议如何选择上游，以及网关在什么时
 [预热](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-loadbalancer/src/main/java/org/apache/shenyu/loadbalancer/spi/AbstractLoadBalancer.java)影响上面用到权重的选择。启用节点的权重和时间戳都为正时，先计算节点已运行的毫秒数。如果运行时间大于零且小于 `warmup`，就用配置权重乘以已运行时间占预热时长的比例。结果向下取整，最小为 1，最大为配置权重。其余时间使用配置权重。禁用节点的有效权重为零。只有一个可用节点时，无需比较。
 
 例如，两个节点已完成预热，权重分别为 1 和 3。刚启动时都没有耗时样本，`shortestResponse` 会按大约 1 比 3 分流。即使一个节点更忙，它的得分仍是零。等两个节点都有样本，平均耗时分别为 10 ms 和 100 ms，活跃计数相同时就会选前者。`leastActive` 不看这两个耗时。
+
+## Java SDK 和 Feign 如何选择网关
+
+两条服务发现链路每次调用都会重新创建候选对象。使用 `hash` 时，两者都没有指定哈希键，[`LoadBalanceData.ip`](https://github.com/apache/shenyu/blob/v2.7.2/shenyu-loadbalancer/src/main/java/org/apache/shenyu/loadbalancer/entity/LoadBalanceData.java) 也保留默认值 `127.0.0.1`。改变请求头不会改变哈希输入。只要哈希环不变，所有请求就会发往同一台网关。
+
+默认的 `roundRobin` 用首个候选节点的 URL 分组，在组内按上游标识保存轮询进度。候选列表稳定时，重新创建对象不会重置轮询进度。两台权重相同的网关会轮流接收请求。
 
 ## 各条链路实际统计了什么
 

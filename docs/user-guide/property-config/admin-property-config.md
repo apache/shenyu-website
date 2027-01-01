@@ -26,6 +26,7 @@ shenyu:
   sync:
     websocket:
       enabled: true
+      token: ${SHENYU_SYNC_WEBSOCKET_TOKEN}
       messageMaxSize: 10240
       allowOrigins: ws://localhost:9095;ws://localhost:9195;
 #      zookeeper:
@@ -164,6 +165,7 @@ The following properties are configured for data synchronization using `websocke
 |Name                      | Type  |  Default   | Required  | Description                        |
 |:------------------------ |:----- |:-------: |:-------:|:----------------------------|
 |enabled                | boolean |  true    |  No  |whether to enable websocket for data synchronization.|
+| token | string | None | Yes | For WebSocket sync, inject the same node token on both sides. See [sync setup](./use-data-sync.md). |
 |messageMaxSize | int | 0 | No |Set the `websocket` max buffer size in bytes.|
 |allowOrigins | String | "" | No |Set allowed `origins`, multiple parameters separated by `;`.|
 
@@ -260,6 +262,18 @@ Spring ldap properties:
 |:------------------------ |:----- |:-------: |:-------:|:----------------------------|
 | expired-seconds | long |  24 *60* 60 * 1000L    |  No  |expiration time(millisecond)|
 | secret-key | string | None | Yes | JWT signing key; explicitly configure the same private value on every Admin instance. Old public/default keys are rejected. |
+
+###### Admin login and signing key (2.7.2)
+
+Inject the same `SHENYU_JWT_SECRETKEY` from a secret store into every Admin. If startup fails, check whether the key is missing, blank or set to a known default. Never print the key. Sign in again if an upgrade or rollback changes how tokens are signed. The unit of `expired-seconds` remains milliseconds.
+
+Send this JSON over HTTPS to `POST /platform/login`, replacing the placeholders. The `clientId` field is optional. GET remains for legacy clients only. Passwords in URLs can reach access logs.
+
+```json
+{"userName":"<user>","password":"<password>","clientId":"<client-id>"}
+```
+
+[Event credentials for multiple Admin nodes](../../deployment/deployment-cluster.md)
 
 
 ##### shenyu.shiro config

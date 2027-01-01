@@ -27,6 +27,7 @@ shenyu:
   sync:
     websocket:
       enabled: true
+      token: ${SHENYU_SYNC_WEBSOCKET_TOKEN}
       messageMaxSize: 10240
       allowOrigins: ws://localhost:9095;ws://localhost:9195;
 #      zookeeper:
@@ -154,6 +155,7 @@ shenyu:
 |名称                      | 类型  |  默认值   | 是否必填  | 说明                        |
 |:------------------------ |:----- |:-------: |:-------:|:----------------------------|
 |enabled                | boolean |  true    |  否  |是否启用`websocket`进行数据同步|
+| token | string | 无 | 是 | 使用 WebSocket 同步时，两端注入相同的专用令牌。参见[同步配置](./use-data-sync.md)。 |
 |messageMaxSize | int | 0 | 否 |设置`websocket`缓冲区大小，单位为bytes|
 |allowOrigins | String | 空字符串 | 否 |设置允许的 `origins`, 多个参数以`;`分隔|
 
@@ -250,6 +252,18 @@ shenyu:
 |:------------------------ |:----- |:-------: |:-------:|:----------------------------|
 | expired-seconds | long |  24 *60* 60 * 1000L    |  否  |过期时间（毫秒）|
 | secret-key | string | 无 | 是 | JWT 签名密钥；必须显式设置，所有 Admin 实例使用同一个私有值。旧版公开密钥和默认密钥不可用。 |
+
+###### Admin 登录与签名密钥（2.7.2）
+
+通过密钥管理系统向每台 Admin 注入相同的 `SHENYU_JWT_SECRETKEY`。密钥缺失、为空或沿用被禁用的公开值时，Admin 无法正常启动。先检查注入是否生效，切勿打印密钥。升级或回滚导致签名方式变化时，请重新登录。`expired-seconds` 的单位仍是毫秒。
+
+通过 HTTPS 向 `POST /platform/login` 发送以下 JSON，替换占位符。`clientId` 可省略。GET 仅为兼容旧客户端保留，密码放进 URL 会进入访问日志。
+
+```json
+{"userName":"<user>","password":"<password>","clientId":"<client-id>"}
+```
+
+[多 Admin 事件凭证](../../deployment/deployment-cluster.md)
 
 
 ##### shenyu.shiro 配置

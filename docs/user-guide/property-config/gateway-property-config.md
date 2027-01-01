@@ -109,6 +109,7 @@ shenyu:
   sync:
     websocket:
       urls: ws://localhost:9095/websocket
+      token: ${SHENYU_SYNC_WEBSOCKET_TOKEN}
       allowOrigin: ws://localhost:9195
 #    zookeeper:
 #      url: localhost:2181
@@ -527,6 +528,7 @@ The following properties are configured for data synchronization using `websocke
 |Name                      | Type  |  Default   | Required  | Description                        |
 |:------------------------ |:----- |:-------: |:-------:|:----------------------------|
 | urls | String |  null   |   Yes    | The websocket server address of `Admin`, separate multiple addresses with `,`. |
+| token | String | None | Yes | In 2.7.2, use the same sync token on the gateway and Admin. See [both configurations](./use-data-sync.md). |
 | allowOrigin | String | "" | No | Set the allowed `origins`, with multiple parameters separated by `;`. |
 
 

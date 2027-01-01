@@ -17,6 +17,33 @@ description: 集群部署
 * 准备一台已经安装了 mysql、pgsql、h2 和 JDK17+ 的服务器用于部署网关管理端。
 * 准备一台服务器用于部署Nginx。
 
+### 多个网关与多台 Admin（2.7.2）
+
+下面的部署只需一台 Admin。通过密钥管理系统向 Admin 注入 [JWT 签名密钥](../user-guide/property-config/admin-property-config.md)，并为它和所有网关配置同一份 [WebSocket 同步令牌](../user-guide/property-config/use-data-sync.md)。增加网关副本无需开启 Admin 集群模式。
+
+仅当多台 Admin 启用集群事件转发时，才在每台 Admin 上额外注入独立且一致的 `SHENYU_CLUSTER_EVENT_SECRET`。将下列配置合并到已有的 `shenyu` 节点。
+
+```yaml
+shenyu:
+  cluster:
+    enabled: true
+    event-secret: ${SHENYU_CLUSTER_EVENT_SECRET}
+```
+
+通过 HTTPS（已启用 TLS 的节点配置 `shenyu.cluster.schema: https`）或可信的 TLS 服务网格保护事件传输。
+
+#### 验证集群事件转发
+
+只看规则更新成功，无法判断集群事件密钥是否匹配。默认情况下，`ClusterForwardFilter` 会把 `/rule/**` 下的写请求（例如 `POST /rule/batchEnabled`）转发给主节点。主节点在本机生成事件，所以即使两台 Admin 使用不同的事件密钥，规则也能更新成功。
+
+在隔离的测试集群中确认当前主节点。使用有权查看和同步插件的账号登录，将下面两个请求直接发给同一台非主节点。保留默认转发规则，选择一个没有选择器的测试插件。
+
+1. 调用 `GET /namespace-plugin?namespaceId=<namespaceId>&currentPage=1&pageSize=10`。在 `data.dataList` 中找到测试插件，取命名空间与插件关联记录的 `id`。注意与 `pluginId` 区分。
+2. 用这个 ID 调用 `PUT /namespace-plugin/syncPluginData?id=<id>`。非主节点在本机生成 `PLUGIN` / `UPDATE` 事件，再通过 `POST /cluster/data-change-event` 将事件发给主节点。Admin 会自动带上 `X-Shenyu-Cluster-Event-Secret` 请求头。
+3. 在发送端日志中找到 `outcome=delivered`，再确认主节点访问日志中对应的 POST 返回 HTTP 2xx。即使事件转发失败，最初的 PUT 也可能返回 HTTP 200。
+
+发送端未配置密钥时不会发出请求。接收端未开启集群模式、事件凭证缺失或不匹配时，接收端返回 HTTP 403。检查集群模式、密钥版本和代理转发，切勿记录请求头内容或事件载荷。
+
 ### 启动 Apache ShenYu Admin
 
 * 在你的网关管理端服务器下载并解压 [apache-shenyu-2.7.2-admin-bin.tar.gz](https://www.apache.org/dyn/closer.lua/shenyu/2.7.2/apache-shenyu-2.7.2-admin-bin.tar.gz) 。

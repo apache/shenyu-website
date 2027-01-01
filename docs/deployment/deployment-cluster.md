@@ -17,6 +17,33 @@ This article introduces how to deploy the `Shenyu` gateway in cluster environmen
 * A server for Gateway Admin, this server must install mysql/pgsql/h2 and JDK17+.
 * A server for nginx.
 
+### Gateway replicas and Admin clustering (2.7.2)
+
+The example below uses one Admin. Inject its [JWT signing key](../user-guide/property-config/admin-property-config.md) through a secret store and share a [WebSocket sync token](../user-guide/property-config/use-data-sync.md) with every gateway. Adding gateway replicas alone does not require Admin clustering.
+
+For event forwarding between multiple Admin nodes, inject a separate, identical `SHENYU_CLUSTER_EVENT_SECRET` on each Admin. Merge these settings into the existing `shenyu` section.
+
+```yaml
+shenyu:
+  cluster:
+    enabled: true
+    event-secret: ${SHENYU_CLUSTER_EVENT_SECRET}
+```
+
+Protect event traffic with HTTPS (`shenyu.cluster.schema: https` on TLS-enabled nodes) or a trusted TLS mesh.
+
+#### Verify event forwarding
+
+A successful rule update alone cannot verify the event secret. By default, `ClusterForwardFilter` forwards write requests such as `POST /rule/batchEnabled` under `/rule/**` to the master. The master creates the event locally, so the update can succeed even with different event secrets.
+
+In an isolated test cluster, identify the current master and send both requests directly to a non-master Admin. Sign in with permission to view and sync plugins. Use the default forwarding rules and a test plugin without selectors.
+
+1. Call `GET /namespace-plugin?namespaceId=<namespaceId>&currentPage=1&pageSize=10`. Find the test plugin in `data.dataList` and copy the namespace association's `id` (distinct from `pluginId`).
+2. Call `PUT /namespace-plugin/syncPluginData?id=<id>` with that ID. This creates a `PLUGIN` / `UPDATE` event on the non-master. The Admin sends it to the master via `POST /cluster/data-change-event` with the `X-Shenyu-Cluster-Event-Secret` header.
+3. Match `outcome=delivered` in the sending Admin's log to an HTTP 2xx response in the master's access log for that POST. The original PUT can return HTTP 200 even when forwarding fails.
+
+A missing sender secret prevents forwarding. If clustering is disabled on the receiver or the event credential is missing or mismatched, the receiver returns HTTP 403. Check the cluster mode, secret versions and proxy forwarding without recording header values or event payloads.
+
 ### Start Apache ShenYu Admin
 
 * download and unzip [apache-shenyu-2.7.2-admin-bin.tar.gz](https://www.apache.org/dyn/closer.lua/shenyu/2.7.2/apache-shenyu-2.7.2-admin-bin.tar.gz) in your Gateway Admin server.

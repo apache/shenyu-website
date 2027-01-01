@@ -68,5 +68,5 @@ In 2.7.2, openGauss uses the canonical [PostgreSQL initialization directory](htt
 Before deploying Apache ShenYu in production, verify the following Admin-plane network controls:
 
 - [ ] Restrict the ShenYu Admin listening port to trusted internal networks and authorized operators or Gateway nodes by using firewall rules, security groups, Kubernetes `NetworkPolicy`, or equivalent controls.
-- [ ] Do not expose the Admin `/websocket` endpoint to public or otherwise untrusted networks. The endpoint is unauthenticated by design because it is used for data synchronization between ShenYu Admin and Gateway nodes, so it must be protected by network-level access controls.
+- [ ] Restrict Admin’s `/websocket` to trusted gateways. Use WSS across hosts and [configure the same sync token on both sides](../user-guide/property-config/use-data-sync.md).
 - [ ] Expose the Gateway data plane separately, and do not publish the Admin plane through a public load balancer or Ingress.
